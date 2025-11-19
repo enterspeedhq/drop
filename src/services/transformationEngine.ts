@@ -77,8 +77,8 @@ export class TransformationEngine {
             const row = dataToProcess[i];
             const rowIndex = i + config.csv.skipRows;
 
-            // Skip empty rows
-            if (!row || row.every((cell) => !cell)) continue;
+            // Skip completely empty rows (all undefined/null)
+            if (!row || row.every((cell) => cell === undefined || cell === null)) continue;
 
             try {
               // Convert row to JSON object with normalized headers
@@ -282,8 +282,8 @@ export class TransformationEngine {
     for (let i = startRow; i < rawData.length; i++) {
       const row = rawData[i];
 
-      // Skip empty rows
-      if (!row || row.every((cell) => !cell)) continue;
+      // Skip completely empty rows (all undefined/null)
+      if (!row || row.every((cell) => cell === undefined || cell === null)) continue;
 
       try {
         // Convert row to JSON object with normalized headers
