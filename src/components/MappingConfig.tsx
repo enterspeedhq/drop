@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Box, Button, Flex, Grid, Heading, Text, Input, Stack, Link } from '@chakra-ui/react';
 import { useWorkflowStore } from '../stores/workflowStore';
 import type { FieldMapping } from '../types';
 
@@ -153,294 +154,338 @@ export function MappingConfig() {
 
   if (!transformResult) {
     return (
-      <div className="px-6 py-6">
-        <p className="text-sm text-gray-600">No data available. Please go back and transform your data first.</p>
-      </div>
+      <Box px={6} py={6}>
+        <Text fontSize="sm" color="gray.600">No data available. Please go back and transform your data first.</Text>
+      </Box>
     );
   }
 
   return (
-    <div className="px-6 py-6 with-sticky-footer">
-      <div className="mb-4">
-        <h2 className="text-lg font-semibold text-gray-900">Configure Field Mapping</h2>
-        <p className="text-sm text-gray-500 mt-1">
+    <Box px={6} py={6} pb="120px">
+      <Box mb={4}>
+        <Heading as="h2" size="md" fontWeight="semibold" color="gray.900">Configure Field Mapping</Heading>
+        <Text fontSize="sm" color="gray.500" mt={1}>
           Map your data fields to the API payload and configure ingestion settings
-        </p>
-      </div>
+        </Text>
+      </Box>
 
       {/* Ingestion Target Selection */}
-      <div className="bg-white border border-gray-200 rounded p-4 mb-4">
-        <h3 className="text-sm font-semibold text-gray-900 mb-3">Ingestion Target</h3>
-        <div className="grid grid-cols-2 gap-3">
-          <button
+      <Box bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="md" p={4} mb={4}>
+        <Heading as="h3" fontSize="sm" fontWeight="semibold" color="gray.900" mb={3}>Ingestion Target</Heading>
+        <Grid templateColumns="repeat(2, 1fr)" gap={3}>
+          <Box
+            as="button"
             onClick={() => handleTargetChange('enterspeed')}
-            className={`p-4 border-2 rounded text-left transition-colors ${
-              ingestionConfig.target === 'enterspeed'
-                ? 'border-blue-600 bg-blue-50'
-                : 'border-gray-200 hover:border-gray-300'
-            }`}
+            p={4}
+            borderWidth="2px"
+            borderColor={ingestionConfig.target === 'enterspeed' ? 'brand.600' : 'gray.200'}
+            bg={ingestionConfig.target === 'enterspeed' ? 'brand.50' : 'transparent'}
+            borderRadius="md"
+            textAlign="left"
+            transition="border-color 0.2s"
+            _hover={{
+              borderColor: ingestionConfig.target === 'enterspeed' ? 'brand.600' : 'gray.300'
+            }}
           >
-            <div className="font-medium text-sm mb-1">Enterspeed</div>
-            <div className="text-xs text-gray-500">Ingest to Enterspeed</div>
-          </button>
-          <button
+            <Text fontWeight="medium" fontSize="sm" mb={1}>Enterspeed</Text>
+            <Text fontSize="xs" color="gray.500">Ingest to Enterspeed</Text>
+          </Box>
+          <Box
+            as="button"
             onClick={() => handleTargetChange('speedtrain')}
-            className={`p-4 border-2 rounded text-left transition-colors ${
-              ingestionConfig.target === 'speedtrain'
-                ? 'border-blue-600 bg-blue-50'
-                : 'border-gray-200 hover:border-gray-300'
-            }`}
+            p={4}
+            borderWidth="2px"
+            borderColor={ingestionConfig.target === 'speedtrain' ? 'brand.600' : 'gray.200'}
+            bg={ingestionConfig.target === 'speedtrain' ? 'brand.50' : 'transparent'}
+            borderRadius="md"
+            textAlign="left"
+            transition="border-color 0.2s"
+            _hover={{
+              borderColor: ingestionConfig.target === 'speedtrain' ? 'brand.600' : 'gray.300'
+            }}
           >
-            <div className="font-medium text-sm mb-1">Speedtrain</div>
-            <div className="text-xs text-gray-500">Ingest to Speedtrain</div>
-          </button>
-        </div>
-      </div>
+            <Text fontWeight="medium" fontSize="sm" mb={1}>Speedtrain</Text>
+            <Text fontSize="xs" color="gray.500">Ingest to Speedtrain</Text>
+          </Box>
+        </Grid>
+      </Box>
 
       {/* API Configuration */}
-      <div className="bg-white border border-gray-200 rounded p-4 mb-4">
-        <h3 className="text-sm font-semibold text-gray-900 mb-3">
+      <Box bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="md" p={4} mb={4}>
+        <Heading as="h3" fontSize="sm" fontWeight="semibold" color="gray.900" mb={3}>
           {ingestionConfig.target === 'enterspeed' ? 'Enterspeed' : 'Speedtrain'} Configuration
-        </h3>
+        </Heading>
 
-        <div className="space-y-4">
+        <Stack gap={4}>
           {ingestionConfig.target === 'speedtrain' ? (
             <>
               {/* Speedtrain: 1) Index Alias */}
-              <div>
-                <label className="block text-sm font-medium mb-2">
-                  Index Alias <span className="text-red-500">*</span>
-                </label>
-                <input
+              <Box>
+                <Text as="label" display="block" fontSize="sm" fontWeight="medium" mb={2}>
+                  Index Alias <Text as="span" color="error.500">*</Text>
+                </Text>
+                <Input
                   type="text"
                   value={ingestionConfig.indexAlias || ''}
                   onChange={(e) => handleIndexAliasChange(e.target.value)}
                   placeholder="e.g., products"
-                  className={`border rounded px-3 py-2 w-full max-w-md font-mono text-sm ${
-                    indexAliasError ? 'border-red-500' : ''
-                  }`}
+                  maxWidth="md"
+                  fontFamily="mono"
+                  fontSize="sm"
+                  borderColor={indexAliasError ? 'error.500' : 'gray.200'}
                 />
                 {indexAliasError && (
-                  <p className="text-xs text-red-600 mt-1">{indexAliasError}</p>
+                  <Text fontSize="xs" color="error.600" mt={1}>{indexAliasError}</Text>
                 )}
-                <p className="text-xs text-gray-500 mt-1">
+                <Text fontSize="xs" color="gray.500" mt={1}>
                   Logical group of documents (e.g., "products", "articles"). Only letters, numbers, dashes, and underscores.
-                </p>
-              </div>
+                </Text>
+              </Box>
 
               {/* Speedtrain: 2) Unique ID Field */}
-              <div>
-                <label className="block text-sm font-medium mb-2">
-                  Unique ID Field <span className="text-red-500">*</span>
-                </label>
-                <select
-                  value={ingestionConfig.idField}
-                  onChange={(e) => setIngestionConfig({ idField: e.target.value })}
-                  className="border rounded px-3 py-2 w-full max-w-xs"
-                >
-                  <option value="">-- Select Field --</option>
-                  <option value="__ROW_INDEX__">Row Index (auto-incremented)</option>
-                  {availableFields.map((field) => (
-                    <option key={field} value={field}>
-                      {field}
-                    </option>
-                  ))}
-                </select>
-                <p className="text-xs text-gray-500 mt-1">
+              <Box>
+                <Text as="label" display="block" fontSize="sm" fontWeight="medium" mb={2}>
+                  Unique ID Field <Text as="span" color="error.500">*</Text>
+                </Text>
+                <Box maxW="xs">
+                  <select
+                    value={ingestionConfig.idField}
+                    onChange={(e) => setIngestionConfig({ idField: e.target.value })}
+                    style={{
+                      width: '100%',
+                      borderWidth: '1px',
+                      borderRadius: '0.375rem',
+                      padding: '0.5rem 0.75rem',
+                    }}
+                  >
+                    <option value="">-- Select Field --</option>
+                    <option value="__ROW_INDEX__">Row Index (auto-incremented)</option>
+                    {availableFields.map((field) => (
+                      <option key={field} value={field}>
+                        {field}
+                      </option>
+                    ))}
+                  </select>
+                </Box>
+                <Text fontSize="xs" color="gray.500" mt={1}>
                   Field to use as the document ID in the Speedtrain API
-                </p>
-              </div>
+                </Text>
+              </Box>
 
               {/* Speedtrain: 3) API URL */}
-              <div>
-                <label className="block text-sm font-medium mb-2">
-                  API URL <span className="text-red-500">*</span>
-                </label>
-                <input
+              <Box>
+                <Text as="label" display="block" fontSize="sm" fontWeight="medium" mb={2}>
+                  API URL <Text as="span" color="error.500">*</Text>
+                </Text>
+                <Input
                   type="text"
                   value={ingestionConfig.apiUrl}
                   onChange={(e) => setIngestionConfig({ apiUrl: e.target.value })}
                   placeholder="https://api.speedtrain.ai/v1/indices/{{indexAlias}}/documents/{{id}}"
-                  className="border rounded px-3 py-2 w-full font-mono text-sm"
+                  fontFamily="mono"
+                  fontSize="sm"
                   disabled
                 />
-                <p className="text-xs text-gray-500 mt-1">
-                  Use <code className="bg-gray-100 px-1 py-0.5 rounded">{'{{indexAlias}}'}</code> for index and{' '}
-                  <code className="bg-gray-100 px-1 py-0.5 rounded">{'{{id}}'}</code> for document ID
-                </p>
-              </div>
+                <Text fontSize="xs" color="gray.500" mt={1}>
+                  Use <Text as="code" bg="gray.100" px={1} py={0.5} borderRadius="sm">{'{{indexAlias}}'}</Text> for index and{' '}
+                  <Text as="code" bg="gray.100" px={1} py={0.5} borderRadius="sm">{'{{id}}'}</Text> for document ID
+                </Text>
+              </Box>
 
               {/* Speedtrain: 4) API Key */}
-              <div>
-                <label className="block text-sm font-medium mb-2">
-                  API Key <span className="text-red-500">*</span>
-                </label>
-                <input
+              <Box>
+                <Text as="label" display="block" fontSize="sm" fontWeight="medium" mb={2}>
+                  API Key <Text as="span" color="error.500">*</Text>
+                </Text>
+                <Input
                   type="password"
                   value={ingestionConfig.headers['x-api-key'] || ''}
                   onChange={(e) => handleUpdateHeader('x-api-key', e.target.value)}
                   placeholder="Enter your API key"
-                  className={`border rounded px-3 py-2 w-full ${
-                    !ingestionConfig.headers['x-api-key'] ? 'border-red-300' : ''
-                  }`}
+                  borderColor={!ingestionConfig.headers['x-api-key'] ? 'error.300' : 'gray.200'}
                 />
                 {!ingestionConfig.headers['x-api-key'] && (
-                  <p className="text-xs text-red-600 font-semibold mt-1 flex items-center gap-1">
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                  <Flex fontSize="xs" color="error.600" fontWeight="semibold" mt={1} alignItems="center" gap={1}>
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                     </svg>
                     API Key is required!
-                  </p>
+                  </Flex>
                 )}
-                <p className="text-xs text-gray-500 mt-1">
+                <Text fontSize="xs" color="gray.500" mt={1}>
                   Find your API key under{' '}
-                  <a
+                  <Link
                     href="https://app.speedtrain.ai/settings/management-clients"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-blue-600 hover:text-blue-700 underline"
+                    color="brand.600"
+                    textDecoration="underline"
+                    _hover={{ color: 'brand.700' }}
                   >
                     Settings / Management Clients
-                  </a>
-                </p>
-              </div>
+                  </Link>
+                </Text>
+              </Box>
             </>
           ) : (
             <>
               {/* Enterspeed: 1) Unique ID Field */}
-              <div>
-                <label className="block text-sm font-medium mb-2">
-                  Unique ID Field <span className="text-red-500">*</span>
-                </label>
-                <select
-                  value={ingestionConfig.idField}
-                  onChange={(e) => setIngestionConfig({ idField: e.target.value })}
-                  className="border rounded px-3 py-2 w-full max-w-xs"
-                >
-                  <option value="">-- Select Field --</option>
-                  <option value="__ROW_INDEX__">Row Index (auto-incremented)</option>
-                  {availableFields.map((field) => (
-                    <option key={field} value={field}>
-                      {field}
-                    </option>
-                  ))}
-                </select>
-                <p className="text-xs text-gray-500 mt-1">
+              <Box>
+                <Text as="label" display="block" fontSize="sm" fontWeight="medium" mb={2}>
+                  Unique ID Field <Text as="span" color="error.500">*</Text>
+                </Text>
+                <Box maxW="xs">
+                  <select
+                    value={ingestionConfig.idField}
+                    onChange={(e) => setIngestionConfig({ idField: e.target.value })}
+                    style={{
+                      width: '100%',
+                      borderWidth: '1px',
+                      borderRadius: '0.375rem',
+                      padding: '0.5rem 0.75rem',
+                    }}
+                  >
+                    <option value="">-- Select Field --</option>
+                    <option value="__ROW_INDEX__">Row Index (auto-incremented)</option>
+                    {availableFields.map((field) => (
+                      <option key={field} value={field}>
+                        {field}
+                      </option>
+                    ))}
+                  </select>
+                </Box>
+                <Text fontSize="xs" color="gray.500" mt={1}>
                   Field to use as the document ID in the Enterspeed API
-                </p>
-              </div>
+                </Text>
+              </Box>
 
               {/* Enterspeed: 2) API URL */}
-              <div>
-                <label className="block text-sm font-medium mb-2">
-                  API URL <span className="text-red-500">*</span>
-                </label>
-                <input
+              <Box>
+                <Text as="label" display="block" fontSize="sm" fontWeight="medium" mb={2}>
+                  API URL <Text as="span" color="error.500">*</Text>
+                </Text>
+                <Input
                   type="text"
                   value={ingestionConfig.apiUrl}
                   onChange={(e) => setIngestionConfig({ apiUrl: e.target.value })}
                   placeholder="https://api.enterspeed.com/ingest/v2/{{id}}"
-                  className="border rounded px-3 py-2 w-full font-mono text-sm"
+                  fontFamily="mono"
+                  fontSize="sm"
                   disabled
                 />
-                <p className="text-xs text-gray-500 mt-1">
-                  Use <code className="bg-gray-100 px-1 py-0.5 rounded">{'{{id}}'}</code> for document ID
-                </p>
-              </div>
+                <Text fontSize="xs" color="gray.500" mt={1}>
+                  Use <Text as="code" bg="gray.100" px={1} py={0.5} borderRadius="sm">{'{{id}}'}</Text> for document ID
+                </Text>
+              </Box>
 
               {/* Enterspeed: 3) API Key */}
-              <div>
-                <label className="block text-sm font-medium mb-2">
-                  API Key <span className="text-red-500">*</span>
-                </label>
-                <input
+              <Box>
+                <Text as="label" display="block" fontSize="sm" fontWeight="medium" mb={2}>
+                  API Key <Text as="span" color="error.500">*</Text>
+                </Text>
+                <Input
                   type="password"
                   value={ingestionConfig.headers['x-api-key'] || ''}
                   onChange={(e) => handleUpdateHeader('x-api-key', e.target.value)}
                   placeholder="Enter your API key"
-                  className={`border rounded px-3 py-2 w-full ${
-                    !ingestionConfig.headers['x-api-key'] ? 'border-red-300' : ''
-                  }`}
+                  borderColor={!ingestionConfig.headers['x-api-key'] ? 'error.300' : 'gray.200'}
                 />
                 {!ingestionConfig.headers['x-api-key'] && (
-                  <p className="text-xs text-red-600 font-semibold mt-1 flex items-center gap-1">
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                  <Flex fontSize="xs" color="error.600" fontWeight="semibold" mt={1} alignItems="center" gap={1}>
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                     </svg>
                     API Key is required!
-                  </p>
+                  </Flex>
                 )}
-              </div>
+              </Box>
 
               {/* Enterspeed: 4) Additional Headers */}
-              <div>
-                <label className="block text-sm font-medium mb-2">Additional Headers</label>
-                <div className="space-y-2">
+              <Box>
+                <Text as="label" display="block" fontSize="sm" fontWeight="medium" mb={2}>Additional Headers</Text>
+                <Stack gap={2}>
                   {Object.entries(ingestionConfig.headers)
                     .filter(([name]) => name !== 'x-api-key' && name !== 'Content-Type' && name !== 'X-Enterspeed-System')
                     .map(([name, value]) => (
-                      <div key={name} className="flex gap-2">
-                        <input
+                      <Flex key={name} gap={2}>
+                        <Input
                           type="text"
                           value={name}
                           disabled
-                          className="border rounded px-3 py-2 w-1/3 bg-gray-50 text-sm"
+                          width="33.333%"
+                          bg="gray.50"
+                          fontSize="sm"
                         />
-                        <input
+                        <Input
                           type="text"
                           value={value}
                           onChange={(e) => handleUpdateHeader(name, e.target.value)}
                           placeholder="Header value"
-                          className="border rounded px-3 py-2 flex-1 text-sm"
+                          flex={1}
+                          fontSize="sm"
                         />
-                        <button
+                        <Button
                           onClick={() => handleRemoveHeader(name)}
-                          className="px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded"
+                          px={3}
+                          py={2}
+                          fontSize="sm"
+                          color="error.600"
+                          variant="ghost"
+                          _hover={{ bg: 'error.50' }}
                         >
                           Remove
-                        </button>
-                      </div>
+                        </Button>
+                      </Flex>
                     ))}
-                  <button
+                  <Button
                     onClick={handleAddCustomHeader}
-                    className="text-sm text-blue-600 hover:text-blue-700"
+                    fontSize="sm"
+                    color="brand.600"
+                    variant="ghost"
+                    _hover={{ color: 'brand.700' }}
+                    justifyContent="flex-start"
                   >
                     + Add Custom Header
-                  </button>
-                </div>
-              </div>
+                  </Button>
+                </Stack>
+              </Box>
             </>
           )}
-        </div>
-      </div>
+        </Stack>
+      </Box>
 
       {/* Field Mappings */}
-      <div className="bg-white border border-gray-200 rounded p-4 mb-4">
-        <h3 className="text-sm font-semibold text-gray-900 mb-2">Field Mappings</h3>
-        <p className="text-xs text-gray-500 mb-3">
+      <Box bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="md" p={4} mb={4}>
+        <Heading as="h3" fontSize="sm" fontWeight="semibold" color="gray.900" mb={2}>Field Mappings</Heading>
+        <Text fontSize="xs" color="gray.500" mb={3}>
           Map source fields from your data to target fields in the API payload
-        </p>
+        </Text>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-4 py-2 text-left font-medium">Source Field</th>
-                <th className="px-4 py-2 text-left font-medium">Target Field</th>
-                <th className="px-4 py-2 text-left font-medium">Transform</th>
-                <th className="px-4 py-2 text-left font-medium">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
+        <Box overflowX="auto">
+          <Box as="table" width="full" fontSize="sm">
+            <Box as="thead" bg="gray.50">
+              <Box as="tr">
+                <Box as="th" px={4} py={2} textAlign="left" fontWeight="medium">Source Field</Box>
+                <Box as="th" px={4} py={2} textAlign="left" fontWeight="medium">Target Field</Box>
+                <Box as="th" px={4} py={2} textAlign="left" fontWeight="medium">Transform</Box>
+                <Box as="th" px={4} py={2} textAlign="left" fontWeight="medium">Actions</Box>
+              </Box>
+            </Box>
+            <Box as="tbody">
               {ingestionConfig.fieldMappings.map((mapping, index) => (
-                <tr key={index} className="border-t">
-                  <td className="px-4 py-2">
+                <Box as="tr" key={index} borderTopWidth="1px">
+                  <Box as="td" px={4} py={2}>
                     <select
                       value={mapping.sourceField}
                       onChange={(e) =>
                         handleUpdateMapping(index, 'sourceField', e.target.value)
                       }
-                      className="border rounded px-2 py-1 w-full"
+                      style={{
+                        width: '100%',
+                        borderWidth: '1px',
+                        borderRadius: '0.375rem',
+                        padding: '0.25rem 0.5rem',
+                      }}
                     >
                       {availableFields.map((field) => (
                         <option key={field} value={field}>
@@ -448,153 +493,171 @@ export function MappingConfig() {
                         </option>
                       ))}
                     </select>
-                  </td>
-                  <td className="px-4 py-2">
-                    <input
+                  </Box>
+                  <Box as="td" px={4} py={2}>
+                    <Input
                       type="text"
                       value={mapping.targetField}
                       onChange={(e) =>
                         handleUpdateMapping(index, 'targetField', e.target.value)
                       }
                       placeholder="API field name"
-                      className="border rounded px-2 py-1 w-full"
+                      size="sm"
                     />
-                  </td>
-                  <td className="px-4 py-2">
+                  </Box>
+                  <Box as="td" px={4} py={2}>
                     <select
                       value={mapping.transform || 'string'}
                       onChange={(e) =>
                         handleUpdateMapping(index, 'transform', e.target.value)
                       }
-                      className="border rounded px-2 py-1 w-full"
+                      style={{
+                        width: '100%',
+                        borderWidth: '1px',
+                        borderRadius: '0.375rem',
+                        padding: '0.25rem 0.5rem',
+                      }}
                     >
                       <option value="string">String</option>
                       <option value="number">Number</option>
                       <option value="boolean">Boolean</option>
                       <option value="date">Date</option>
                     </select>
-                  </td>
-                  <td className="px-4 py-2">
-                    <button
+                  </Box>
+                  <Box as="td" px={4} py={2}>
+                    <Button
                       onClick={() => handleRemoveMapping(index)}
-                      className="text-red-600 hover:text-red-700 text-sm"
+                      color="error.600"
+                      variant="ghost"
+                      fontSize="sm"
+                      _hover={{ color: 'error.700' }}
                     >
                       Remove
-                    </button>
-                  </td>
-                </tr>
+                    </Button>
+                  </Box>
+                </Box>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </Box>
+          </Box>
+        </Box>
 
-        <button
+        <Button
           onClick={handleAddMapping}
-          className="mt-4 text-sm text-blue-600 hover:text-blue-700"
+          mt={4}
+          fontSize="sm"
+          color="brand.600"
+          variant="ghost"
+          _hover={{ color: 'brand.700' }}
         >
           + Add Field Mapping
-        </button>
+        </Button>
 
-        <div className="border-t mt-4 pt-4 space-y-3">
-          <label className="flex items-center gap-3 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={ingestionConfig.forceUpdate}
-              onChange={(e) => setIngestionConfig({ forceUpdate: e.target.checked })}
-              className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
-            />
-            <div>
-              <span className="text-sm font-medium text-gray-900">Force Update</span>
-              <p className="text-xs text-gray-500 mt-0.5">
-                Adds a timestamp field <code className="bg-gray-100 px-1 py-0.5 rounded">ts</code> with current Unix timestamp (in milliseconds) to force {ingestionConfig.target === 'enterspeed' ? 'entity' : 'document'} updates
-              </p>
-            </div>
-          </label>
+        <Box borderTopWidth="1px" mt={4} pt={4}>
+          <Stack gap={3}>
+            <Flex as="label" alignItems="center" gap={3} cursor="pointer">
+              <input
+                type="checkbox"
+                checked={ingestionConfig.forceUpdate}
+                onChange={(e) => setIngestionConfig({ forceUpdate: e.target.checked })}
+                style={{ width: '16px', height: '16px', accentColor: '#3182ce', borderRadius: '0.25rem' }}
+              />
+              <Box>
+                <Text fontSize="sm" fontWeight="medium" color="gray.900">Force Update</Text>
+                <Text fontSize="xs" color="gray.500" mt={0.5}>
+                  Adds a timestamp field <Text as="code" bg="gray.100" px={1} py={0.5} borderRadius="sm">ts</Text> with current Unix timestamp (in milliseconds) to force {ingestionConfig.target === 'enterspeed' ? 'entity' : 'document'} updates
+                </Text>
+              </Box>
+            </Flex>
 
-          <label className="flex items-center gap-3 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={ingestionConfig.includeSourceFile}
-              onChange={(e) => setIngestionConfig({ includeSourceFile: e.target.checked })}
-              className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
-            />
-            <div>
-              <span className="text-sm font-medium text-gray-900">Include Source Filename</span>
-              <p className="text-xs text-gray-500 mt-0.5">
-                Adds a <code className="bg-gray-100 px-1 py-0.5 rounded">source</code> field with the uploaded filename to each record
-              </p>
-            </div>
-          </label>
-        </div>
-      </div>
+            <Flex as="label" alignItems="center" gap={3} cursor="pointer">
+              <input
+                type="checkbox"
+                checked={ingestionConfig.includeSourceFile}
+                onChange={(e) => setIngestionConfig({ includeSourceFile: e.target.checked })}
+                style={{ width: '16px', height: '16px', accentColor: '#3182ce', borderRadius: '0.25rem' }}
+              />
+              <Box>
+                <Text fontSize="sm" fontWeight="medium" color="gray.900">Include Source Filename</Text>
+                <Text fontSize="xs" color="gray.500" mt={0.5}>
+                  Adds a <Text as="code" bg="gray.100" px={1} py={0.5} borderRadius="sm">source</Text> field with the uploaded filename to each record
+                </Text>
+              </Box>
+            </Flex>
+          </Stack>
+        </Box>
+      </Box>
 
       {/* Batch Settings */}
-      <div className="bg-white border border-gray-200 rounded p-4 mb-4">
-        <h3 className="text-sm font-semibold text-gray-900 mb-3">Batch Settings</h3>
+      <Box bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="md" p={4} mb={4}>
+        <Heading as="h3" fontSize="sm" fontWeight="semibold" color="gray.900" mb={3}>Batch Settings</Heading>
 
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium mb-2">
+        <Stack gap={4}>
+          <Box>
+            <Text as="label" display="block" fontSize="sm" fontWeight="medium" mb={2}>
               Concurrent Requests (Batch Size)
-            </label>
-            <input
+            </Text>
+            <Input
               type="number"
-              min="1"
-              max="20"
+              min={1}
+              max={20}
               value={ingestionConfig.batchSize}
               onChange={(e) =>
                 setIngestionConfig({ batchSize: parseInt(e.target.value) || 5 })
               }
-              className="border rounded px-3 py-2 w-32"
+              width="32"
             />
-            <p className="text-xs text-gray-500 mt-1">
+            <Text fontSize="xs" color="gray.500" mt={1}>
               Number of requests to send simultaneously (1-20). Default: 5
-            </p>
-          </div>
+            </Text>
+          </Box>
 
-          <div>
-            <label className="block text-sm font-medium mb-2">
+          <Box>
+            <Text as="label" display="block" fontSize="sm" fontWeight="medium" mb={2}>
               Delay Between Batches (ms)
-            </label>
-            <input
+            </Text>
+            <Input
               type="number"
-              min="0"
-              max="5000"
-              step="100"
+              min={0}
+              max={5000}
+              step={100}
               value={ingestionConfig.delayBetweenBatches}
               onChange={(e) =>
                 setIngestionConfig({
                   delayBetweenBatches: parseInt(e.target.value) || 100,
                 })
               }
-              className="border rounded px-3 py-2 w-32"
+              width="32"
             />
-            <p className="text-xs text-gray-500 mt-1">
+            <Text fontSize="xs" color="gray.500" mt={1}>
               Delay in milliseconds between batches to avoid rate limits
-            </p>
-          </div>
-        </div>
-      </div>
+            </Text>
+          </Box>
+        </Stack>
+      </Box>
 
       {/* Sticky Actions Footer */}
-      <div className="sticky-footer">
-        <div className="content-wrapper">
-          <div className="px-6 py-4 flex justify-between">
-            <button
+      <Box position="fixed" bottom={0} left={0} right={0} bg="white" borderTopWidth="1px" borderColor="gray.200" boxShadow="0 -2px 8px rgba(0, 0, 0, 0.04)" zIndex={10}>
+        <Box maxWidth="1920px" margin="0 auto">
+          <Flex px={6} py={4} justifyContent="space-between">
+            <Button
               onClick={() => setState('VALIDATION_REPORT')}
-              className="px-4 py-2 text-sm border border-gray-300 rounded hover:bg-gray-50"
+              size="sm"
+              variant="outline"
+              borderColor="gray.300"
+              _hover={{ bg: 'gray.50' }}
             >
               Back to Validation
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleProceed}
-              className="px-4 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
+              size="sm"
+              colorScheme="brand"
             >
               Preview Payloads →
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+            </Button>
+          </Flex>
+        </Box>
+      </Box>
+    </Box>
   );
 }

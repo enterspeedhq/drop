@@ -1,3 +1,4 @@
+import { Box, Button, Flex, Heading, Input, Stack, Text } from '@chakra-ui/react';
 import { useWorkflowStore } from '../stores/workflowStore';
 
 export function ParsingConfig() {
@@ -8,220 +9,254 @@ export function ParsingConfig() {
   };
 
   return (
-    <div className="px-6 py-6 with-sticky-footer">
-      <div className="mb-4">
-        <h2 className="text-lg font-semibold text-gray-900">Configure Parsing Settings</h2>
-        <p className="text-sm text-gray-500 mt-1">
+    <Box px={6} py={6} pb="80px">
+      <Box mb={4}>
+        <Heading size="md" color="gray.900">Configure Parsing Settings</Heading>
+        <Text fontSize="sm" color="gray.500" mt={1}>
           Adjust how your file should be parsed
-        </p>
-      </div>
+        </Text>
+      </Box>
 
-      <div className="bg-white border border-gray-200 rounded p-4 space-y-4">
-        {parsingConfig.fileType === 'csv' && (
-          <div className="space-y-4">
-            <h3 className="font-semibold text-lg">CSV Options</h3>
+      <Box bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="md" p={4}>
+        <Stack gap={4}>
+          {parsingConfig.fileType === 'csv' && (
+            <Stack gap={4}>
+              <Heading size="md" fontWeight="semibold">CSV Options</Heading>
 
-            <div>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={parsingConfig.csv.hasHeaders}
+              <Box>
+                <Flex alignItems="center" gap={2}>
+                  <input
+                    type="checkbox"
+                    checked={parsingConfig.csv.hasHeaders}
+                    onChange={(e) =>
+                      setParsingConfig({
+                        csv: { ...parsingConfig.csv, hasHeaders: e.target.checked },
+                      })
+                    }
+                    style={{ borderRadius: '0.25rem' }}
+                  />
+                  <Text>First row contains headers</Text>
+                </Flex>
+              </Box>
+
+              <Box>
+                <Text fontSize="sm" fontWeight="medium" mb={2}>Delimiter</Text>
+                <Box maxWidth="xs">
+                  <select
+                    value={parsingConfig.csv.delimiter}
+                    onChange={(e) =>
+                      setParsingConfig({
+                        csv: { ...parsingConfig.csv, delimiter: e.target.value as any },
+                      })
+                    }
+                    style={{
+                      width: '100%',
+                      borderWidth: '1px',
+                      borderRadius: '0.375rem',
+                      padding: '0.5rem 0.75rem',
+                    }}
+                  >
+                    <option value=",">Comma (,)</option>
+                    <option value=";">Semicolon (;)</option>
+                    <option value="\t">Tab</option>
+                    <option value="auto">Auto-detect</option>
+                  </select>
+                </Box>
+              </Box>
+
+              <Box>
+                <Text fontSize="sm" fontWeight="medium" mb={2}>Skip Rows</Text>
+                <Input
+                  type="number"
+                  min={0}
+                  value={parsingConfig.csv.skipRows}
                   onChange={(e) =>
                     setParsingConfig({
-                      csv: { ...parsingConfig.csv, hasHeaders: e.target.checked },
+                      csv: { ...parsingConfig.csv, skipRows: parseInt(e.target.value) || 0 },
                     })
                   }
-                  className="rounded"
+                  maxWidth="xs"
                 />
-                <span>First row contains headers</span>
-              </label>
-            </div>
+                <Text fontSize="xs" color="gray.500" mt={1}>Number of rows to skip from the top</Text>
+              </Box>
 
-            <div>
-              <label className="block text-sm font-medium mb-2">Delimiter</label>
-              <select
-                value={parsingConfig.csv.delimiter}
-                onChange={(e) =>
-                  setParsingConfig({
-                    csv: { ...parsingConfig.csv, delimiter: e.target.value as any },
-                  })
-                }
-                className="border rounded px-3 py-2 w-full max-w-xs"
-              >
-                <option value=",">Comma (,)</option>
-                <option value=";">Semicolon (;)</option>
-                <option value="\t">Tab</option>
-                <option value="auto">Auto-detect</option>
-              </select>
-            </div>
+              <Box>
+                <Text fontSize="sm" fontWeight="medium" mb={2}>Encoding</Text>
+                <Box maxWidth="xs">
+                  <select
+                    value={parsingConfig.csv.encoding}
+                    onChange={(e) =>
+                      setParsingConfig({
+                        csv: { ...parsingConfig.csv, encoding: e.target.value },
+                      })
+                    }
+                    style={{
+                      width: '100%',
+                      borderWidth: '1px',
+                      borderRadius: '0.375rem',
+                      padding: '0.5rem 0.75rem',
+                    }}
+                  >
+                    <option value="utf-8">UTF-8</option>
+                    <option value="latin1">Latin-1</option>
+                    <option value="windows-1252">Windows-1252</option>
+                  </select>
+                </Box>
+              </Box>
+            </Stack>
+          )}
 
-            <div>
-              <label className="block text-sm font-medium mb-2">Skip Rows</label>
-              <input
-                type="number"
-                min="0"
-                value={parsingConfig.csv.skipRows}
-                onChange={(e) =>
-                  setParsingConfig({
-                    csv: { ...parsingConfig.csv, skipRows: parseInt(e.target.value) || 0 },
-                  })
-                }
-                className="border rounded px-3 py-2 w-full max-w-xs"
-              />
-              <p className="text-xs text-gray-500 mt-1">Number of rows to skip from the top</p>
-            </div>
+          {parsingConfig.fileType === 'json' && (
+            <Stack gap={4}>
+              <Heading size="md" fontWeight="semibold">JSON Options</Heading>
 
-            <div>
-              <label className="block text-sm font-medium mb-2">Encoding</label>
-              <select
-                value={parsingConfig.csv.encoding}
-                onChange={(e) =>
-                  setParsingConfig({
-                    csv: { ...parsingConfig.csv, encoding: e.target.value },
-                  })
-                }
-                className="border rounded px-3 py-2 w-full max-w-xs"
-              >
-                <option value="utf-8">UTF-8</option>
-                <option value="latin1">Latin-1</option>
-                <option value="windows-1252">Windows-1252</option>
-              </select>
-            </div>
-          </div>
-        )}
-
-        {parsingConfig.fileType === 'json' && (
-          <div className="space-y-4">
-            <h3 className="font-semibold text-lg">JSON Options</h3>
-
-            <div>
-              <label className="block text-sm font-medium mb-2">Root Path (JSONPath)</label>
-              <input
-                type="text"
-                value={parsingConfig.json.rootPath}
-                onChange={(e) =>
-                  setParsingConfig({
-                    json: { ...parsingConfig.json, rootPath: e.target.value },
-                  })
-                }
-                placeholder="e.g., data.items"
-                className="border rounded px-3 py-2 w-full"
-              />
-              <p className="text-xs text-gray-500 mt-1">
-                Path to array in JSON (leave empty if root is array)
-              </p>
-            </div>
-
-            <div>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={parsingConfig.json.flattenNested}
+              <Box>
+                <Text fontSize="sm" fontWeight="medium" mb={2}>Root Path (JSONPath)</Text>
+                <Input
+                  type="text"
+                  value={parsingConfig.json.rootPath}
                   onChange={(e) =>
                     setParsingConfig({
-                      json: { ...parsingConfig.json, flattenNested: e.target.checked },
+                      json: { ...parsingConfig.json, rootPath: e.target.value },
                     })
                   }
-                  className="rounded"
+                  placeholder="e.g., data.items"
                 />
-                <span>Flatten nested objects</span>
-              </label>
-              <p className="text-xs text-gray-500 mt-1 ml-6">
-                Convert nested properties to flat structure (e.g., user.name → user_name)
-              </p>
-            </div>
+                <Text fontSize="xs" color="gray.500" mt={1}>
+                  Path to array in JSON (leave empty if root is array)
+                </Text>
+              </Box>
 
-            <div>
-              <label className="block text-sm font-medium mb-2">Array Handling</label>
-              <select
-                value={parsingConfig.json.arrayHandling}
-                onChange={(e) =>
-                  setParsingConfig({
-                    json: { ...parsingConfig.json, arrayHandling: e.target.value as any },
-                  })
-                }
-                className="border rounded px-3 py-2 w-full max-w-xs"
-              >
-                <option value="rows">Each array item is a row</option>
-                <option value="single-object">Treat as single object</option>
-              </select>
-            </div>
-          </div>
-        )}
+              <Box>
+                <Flex alignItems="center" gap={2}>
+                  <input
+                    type="checkbox"
+                    checked={parsingConfig.json.flattenNested}
+                    onChange={(e) =>
+                      setParsingConfig({
+                        json: { ...parsingConfig.json, flattenNested: e.target.checked },
+                      })
+                    }
+                    style={{ borderRadius: '0.25rem' }}
+                  />
+                  <Text>Flatten nested objects</Text>
+                </Flex>
+                <Text fontSize="xs" color="gray.500" mt={1} ml={6}>
+                  Convert nested properties to flat structure (e.g., user.name → user_name)
+                </Text>
+              </Box>
 
-        {parsingConfig.fileType === 'excel' && (
-          <div className="space-y-4">
-            <h3 className="font-semibold text-lg">Excel Options</h3>
+              <Box>
+                <Text fontSize="sm" fontWeight="medium" mb={2}>Array Handling</Text>
+                <Box maxWidth="xs">
+                  <select
+                    value={parsingConfig.json.arrayHandling}
+                    onChange={(e) =>
+                      setParsingConfig({
+                        json: { ...parsingConfig.json, arrayHandling: e.target.value as any },
+                      })
+                    }
+                    style={{
+                      width: '100%',
+                      borderWidth: '1px',
+                      borderRadius: '0.375rem',
+                      padding: '0.5rem 0.75rem',
+                    }}
+                  >
+                    <option value="rows">Each array item is a row</option>
+                    <option value="single-object">Treat as single object</option>
+                  </select>
+                </Box>
+              </Box>
+            </Stack>
+          )}
 
-            <div>
-              <label className="block text-sm font-medium mb-2">Sheet Name</label>
-              <input
-                type="text"
-                value={parsingConfig.excel.sheetName}
-                onChange={(e) =>
-                  setParsingConfig({
-                    excel: { ...parsingConfig.excel, sheetName: e.target.value },
-                  })
-                }
-                placeholder="Leave empty for first sheet"
-                className="border rounded px-3 py-2 w-full"
-              />
-            </div>
+          {parsingConfig.fileType === 'excel' && (
+            <Stack gap={4}>
+              <Heading size="md" fontWeight="semibold">Excel Options</Heading>
 
-            <div>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={parsingConfig.excel.hasHeaders}
+              <Box>
+                <Text fontSize="sm" fontWeight="medium" mb={2}>Sheet Name</Text>
+                <Input
+                  type="text"
+                  value={parsingConfig.excel.sheetName}
                   onChange={(e) =>
                     setParsingConfig({
-                      excel: { ...parsingConfig.excel, hasHeaders: e.target.checked },
+                      excel: { ...parsingConfig.excel, sheetName: e.target.value },
                     })
                   }
-                  className="rounded"
+                  placeholder="Leave empty for first sheet"
                 />
-                <span>First row contains headers</span>
-              </label>
-            </div>
+              </Box>
 
-            <div>
-              <label className="block text-sm font-medium mb-2">Header Row</label>
-              <input
-                type="number"
-                min="1"
-                value={parsingConfig.excel.headerRow}
-                onChange={(e) =>
-                  setParsingConfig({
-                    excel: { ...parsingConfig.excel, headerRow: parseInt(e.target.value) || 1 },
-                  })
-                }
-                className="border rounded px-3 py-2 w-full max-w-xs"
-              />
-              <p className="text-xs text-gray-500 mt-1">Which row number is the header</p>
-            </div>
-          </div>
-        )}
-      </div>
+              <Box>
+                <Flex alignItems="center" gap={2}>
+                  <input
+                    type="checkbox"
+                    checked={parsingConfig.excel.hasHeaders}
+                    onChange={(e) =>
+                      setParsingConfig({
+                        excel: { ...parsingConfig.excel, hasHeaders: e.target.checked },
+                      })
+                    }
+                    style={{ borderRadius: '0.25rem' }}
+                  />
+                  <Text>First row contains headers</Text>
+                </Flex>
+              </Box>
+
+              <Box>
+                <Text fontSize="sm" fontWeight="medium" mb={2}>Header Row</Text>
+                <Input
+                  type="number"
+                  min={1}
+                  value={parsingConfig.excel.headerRow}
+                  onChange={(e) =>
+                    setParsingConfig({
+                      excel: { ...parsingConfig.excel, headerRow: parseInt(e.target.value) || 1 },
+                    })
+                  }
+                  maxWidth="xs"
+                />
+                <Text fontSize="xs" color="gray.500" mt={1}>Which row number is the header</Text>
+              </Box>
+            </Stack>
+          )}
+        </Stack>
+      </Box>
 
       {/* Sticky Actions Footer */}
-      <div className="sticky-footer">
-        <div className="content-wrapper">
-          <div className="px-6 py-4 flex justify-between">
-            <button
+      <Box
+        position="fixed"
+        bottom={0}
+        left={0}
+        right={0}
+        bg="white"
+        borderTopWidth="1px"
+        borderColor="gray.200"
+        boxShadow="0 -2px 8px rgba(0, 0, 0, 0.04)"
+        zIndex={10}
+      >
+        <Box maxWidth="1920px" margin="0 auto">
+          <Flex px={6} py={4} justifyContent="space-between">
+            <Button
               onClick={() => setState('RAW_PREVIEW')}
-              className="px-4 py-2 text-sm border border-gray-300 rounded hover:bg-gray-50"
+              size="sm"
+              variant="outline"
+              colorScheme="gray"
             >
               Back to Preview
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleApplyParsing}
-              className="px-4 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
+              size="sm"
+              colorScheme="brand"
             >
               Apply & Transform to JSON →
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+            </Button>
+          </Flex>
+        </Box>
+      </Box>
+    </Box>
   );
 }

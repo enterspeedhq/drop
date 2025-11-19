@@ -1,3 +1,5 @@
+import { Box, Flex, Link, Button } from '@chakra-ui/react';
+import { keyframes } from '@emotion/react';
 import { useWorkflowStore } from './stores/workflowStore';
 import { FileUpload } from './components/FileUpload';
 import { RawPreview } from './components/RawPreview';
@@ -7,6 +9,18 @@ import { MappingConfig } from './components/MappingConfig';
 import { PayloadPreview } from './components/PayloadPreview';
 import { IngestionProgress } from './components/IngestionProgress';
 import { DropletIcon } from './components/DropletIcon';
+
+const gentleDrop = keyframes`
+  0% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(2px);
+  }
+  100% {
+    transform: translateY(-2px);
+  }
+`;
 
 function App() {
   const { state, reset } = useWorkflowStore();
@@ -30,118 +44,152 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <Box minHeight="100vh" bg="white">
       {/* Header with Logo and Navigation */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="content-wrapper">
-          <div className="px-6 py-4">
+      <Box bg="white" borderBottomWidth="1px" borderColor="gray.200">
+        <Box className="content-wrapper">
+          <Box px={6} py={4}>
             {/* Logo and Title Row */}
-            <div className="flex items-center justify-between mb-4">
-              <div
-                className="flex items-center gap-3 cursor-pointer"
+            <Flex alignItems="center" justifyContent="space-between" mb={4}>
+              <Flex
+                alignItems="center"
+                gap={3}
+                cursor="pointer"
                 onClick={handleStartOver}
               >
-                <img src="/enterspeed-logo-black.svg" alt="Enterspeed" className="h-6" />
-                <div className="text-sm text-gray-300">|</div>
-                <div className="flex items-center gap-2">
-                  <DropletIcon className="w-5 h-5 text-blue-600 drop-icon-animate" />
-                  <div className="text-base font-semibold text-gray-900">Drop</div>
-                </div>
-              </div>
+                <img src="/enterspeed-logo-black.svg" alt="Enterspeed" style={{ height: '1.5rem' }} />
+                <Box fontSize="sm" color="gray.300">|</Box>
+                <Flex alignItems="center" gap={2}>
+                  <Box animation={`${gentleDrop} 2s ease-in-out infinite`}>
+                    <DropletIcon size="md" />
+                  </Box>
+                  <Box fontSize="md" fontWeight="semibold" color="gray.900">Drop</Box>
+                </Flex>
+              </Flex>
 
-              <div className="flex items-center gap-4">
+              <Flex alignItems="center" gap={4}>
                 {/* Navigation Links */}
-                <nav className="flex items-center gap-4">
-                  <a
+                <Flex as="nav" alignItems="center" gap={4}>
+                  <Link
                     href="https://app.enterspeed.com"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm text-gray-600 hover:text-gray-900 transition-colors"
+                    fontSize="sm"
+                    color="gray.600"
+                    _hover={{ color: 'gray.900' }}
                   >
                     Enterspeed app
-                  </a>
-                  <a
+                  </Link>
+                  <Link
                     href="https://app.speedtrain.ai"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm text-gray-600 hover:text-gray-900 transition-colors"
+                    fontSize="sm"
+                    color="gray.600"
+                    _hover={{ color: 'gray.900' }}
                   >
                     Speedtrain app
-                  </a>
-                  <a
+                  </Link>
+                  <Link
                     href="https://docs.enterspeed.com/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm text-gray-600 hover:text-gray-900 transition-colors"
+                    fontSize="sm"
+                    color="gray.600"
+                    _hover={{ color: 'gray.900' }}
                   >
                     Docs
-                  </a>
-                </nav>
+                  </Link>
+                </Flex>
 
                 {state !== 'FILE_UPLOAD' && (
-                  <button
+                  <Button
                     onClick={handleStartOver}
-                    className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded hover:bg-gray-50 transition-colors"
+                    size="sm"
+                    variant="outline"
+                    colorScheme="gray"
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ marginRight: '0.5rem' }}>
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                     </svg>
                     Start Over
-                  </button>
+                  </Button>
                 )}
-              </div>
-            </div>
+              </Flex>
+            </Flex>
 
             {/* Clean Minimal Stepper */}
-            <div className="flex items-center gap-2">
+            <Flex alignItems="center" gap={2}>
               {steps.map((step, index) => (
-                <div key={step.id} className="flex items-center">
-                  <div className="flex items-center gap-2">
-                    <div
-                      className={`flex items-center justify-center w-6 h-6 rounded-full border transition-colors ${
+                <Flex key={step.id} alignItems="center">
+                  <Flex alignItems="center" gap={2}>
+                    <Flex
+                      alignItems="center"
+                      justifyContent="center"
+                      width="24px"
+                      height="24px"
+                      borderRadius="full"
+                      borderWidth="1px"
+                      transition="all 0.2s"
+                      bg={
                         step.states.includes(state)
-                          ? 'bg-blue-600 border-blue-600 text-white'
+                          ? 'brand.600'
                           : index < currentStepIndex
-                          ? 'bg-green-500 border-green-500 text-white'
-                          : 'bg-white border-gray-300 text-gray-400'
-                      }`}
+                          ? 'success.500'
+                          : 'white'
+                      }
+                      borderColor={
+                        step.states.includes(state)
+                          ? 'brand.600'
+                          : index < currentStepIndex
+                          ? 'success.500'
+                          : 'gray.300'
+                      }
+                      color={
+                        step.states.includes(state) || index < currentStepIndex
+                          ? 'white'
+                          : 'gray.400'
+                      }
                     >
                       {index < currentStepIndex ? (
-                        <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                        <svg width="12" height="12" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                         </svg>
                       ) : (
-                        <span className="text-xs">{step.id}</span>
+                        <Box fontSize="xs">{step.id}</Box>
                       )}
-                    </div>
-                    <span
-                      className={`text-sm font-medium ${
+                    </Flex>
+                    <Box
+                      fontSize="sm"
+                      fontWeight="medium"
+                      color={
                         step.states.includes(state)
-                          ? 'text-blue-600'
+                          ? 'brand.600'
                           : index < currentStepIndex
-                          ? 'text-gray-900'
-                          : 'text-gray-500'
-                      }`}
+                          ? 'gray.900'
+                          : 'gray.500'
+                      }
                     >
                       {step.name}
-                    </span>
-                  </div>
+                    </Box>
+                  </Flex>
                   {index < steps.length - 1 && (
-                    <div
-                      className={`w-8 h-px mx-3 ${
-                        index < currentStepIndex ? 'bg-green-500' : 'bg-gray-200'
-                      }`}
+                    <Box
+                      width="32px"
+                      height="1px"
+                      mx={3}
+                      bg={index < currentStepIndex ? 'success.500' : 'gray.200'}
                     />
                   )}
-                </div>
+                </Flex>
               ))}
-            </div>
-          </div>
-        </div>
-      </div>
+            </Flex>
+          </Box>
+        </Box>
+      </Box>
 
       {/* Main Content - Full Width */}
-      <div className="content-wrapper">
+      <Box className="content-wrapper">
         {state === 'FILE_UPLOAD' && <FileUpload />}
         {state === 'RAW_PREVIEW' && <RawPreview />}
         {state === 'PARSING_CONFIG' && <ParsingConfig />}
@@ -149,8 +197,8 @@ function App() {
         {state === 'MAPPING_CONFIG' && <MappingConfig />}
         {state === 'PAYLOAD_PREVIEW' && <PayloadPreview />}
         {(state === 'INGESTION_RUNNING' || state === 'INGESTION_COMPLETE') && <IngestionProgress />}
-      </div>
-    </div>
+      </Box>
+    </Box>
   );
 }
 

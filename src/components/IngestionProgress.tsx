@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
+import { Box, Button, Flex, Grid, Heading, Text, Stack, Spinner, Table } from '@chakra-ui/react';
 import { useWorkflowStore } from '../stores/workflowStore';
 import { IngestionEngine } from '../services/ingestionEngine';
 import type { IngestionProgress as IngestionProgressType, IngestionRecord } from '../types';
@@ -86,12 +87,12 @@ export function IngestionProgress() {
 
   if (!progress) {
     return (
-      <div className="px-6 py-16">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 mx-auto mb-3"></div>
-          <p className="text-sm text-gray-600">Initializing ingestion...</p>
-        </div>
-      </div>
+      <Box px={6} py={16}>
+        <Stack alignItems="center" gap={3}>
+          <Spinner size="lg" colorPalette="brand" borderWidth="3px" />
+          <Text fontSize="sm" color="gray.600">Initializing ingestion...</Text>
+        </Stack>
+      </Box>
     );
   }
 
@@ -101,245 +102,275 @@ export function IngestionProgress() {
   const displayRecords = showFailedOnly ? failedRecords : records;
 
   return (
-    <div className="px-6 py-6 with-sticky-footer">
-      <div className="mb-4">
-        <h2 className="text-lg font-semibold text-gray-900">
+    <Box px={6} py={6} pb="80px">
+      <Box mb={4}>
+        <Heading size="md" color="gray.900">
           {status === 'completed' ? 'Ingestion Complete' : 'Ingestion in Progress'}
-        </h2>
-        <p className="text-sm text-gray-500 mt-1">
+        </Heading>
+        <Text fontSize="sm" color="gray.500" mt={1}>
           {status === 'running' && 'Processing your data...'}
           {status === 'paused' && 'Ingestion paused'}
           {status === 'completed' && 'All records have been processed'}
           {status === 'cancelled' && 'Ingestion cancelled'}
-        </p>
-      </div>
+        </Text>
+      </Box>
 
       {/* Progress Bar */}
-      <div className="bg-white border border-gray-200 rounded p-4 mb-4">
-        <div className="mb-4">
-          <div className="flex justify-between text-sm mb-2">
-            <span className="font-medium">Overall Progress</span>
-            <span className="text-gray-600">
+      <Box bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="md" p={4} mb={4}>
+        <Box mb={4}>
+          <Flex justifyContent="space-between" fontSize="sm" mb={2}>
+            <Text fontWeight="medium">Overall Progress</Text>
+            <Text color="gray.600">
               {progress.completed + progress.failed} / {progress.total} ({progressPercentage.toFixed(1)}%)
-            </span>
-          </div>
-          <div className="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
-            <div className="flex h-full">
-              <div
-                className="bg-green-500 transition-all duration-300"
-                style={{ width: `${(progress.completed / progress.total) * 100}%` }}
+            </Text>
+          </Flex>
+          <Box width="100%" bg="gray.200" borderRadius="full" height="16px" overflow="hidden">
+            <Flex height="100%">
+              <Box
+                bg="success.500"
+                transition="all 0.3s"
+                width={`${(progress.completed / progress.total) * 100}%`}
               />
-              <div
-                className="bg-red-500 transition-all duration-300"
-                style={{ width: `${(progress.failed / progress.total) * 100}%` }}
+              <Box
+                bg="error.500"
+                transition="all 0.3s"
+                width={`${(progress.failed / progress.total) * 100}%`}
               />
-            </div>
-          </div>
-        </div>
+            </Flex>
+          </Box>
+        </Box>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-4 gap-4 text-sm">
-          <div>
-            <div className="text-gray-600">Successful</div>
-            <div className="text-2xl font-bold text-green-600">{progress.completed}</div>
-            <div className="text-xs text-gray-500">{successRate.toFixed(1)}% success</div>
-          </div>
-          <div>
-            <div className="text-gray-600">Failed</div>
-            <div className="text-2xl font-bold text-red-600">{progress.failed}</div>
-          </div>
-          <div>
-            <div className="text-gray-600">In Progress</div>
-            <div className="text-2xl font-bold text-blue-600">{progress.inProgress}</div>
-          </div>
-          <div>
-            <div className="text-gray-600">Remaining</div>
-            <div className="text-2xl font-bold text-gray-600">
+        <Grid templateColumns="repeat(4, 1fr)" gap={4} fontSize="sm">
+          <Box>
+            <Text color="gray.600">Successful</Text>
+            <Text fontSize="2xl" fontWeight="bold" color="success.600">{progress.completed}</Text>
+            <Text fontSize="xs" color="gray.500">{successRate.toFixed(1)}% success</Text>
+          </Box>
+          <Box>
+            <Text color="gray.600">Failed</Text>
+            <Text fontSize="2xl" fontWeight="bold" color="error.600">{progress.failed}</Text>
+          </Box>
+          <Box>
+            <Text color="gray.600">In Progress</Text>
+            <Text fontSize="2xl" fontWeight="bold" color="brand.600">{progress.inProgress}</Text>
+          </Box>
+          <Box>
+            <Text color="gray.600">Remaining</Text>
+            <Text fontSize="2xl" fontWeight="bold" color="gray.600">
               {progress.total - progress.completed - progress.failed}
-            </div>
-          </div>
-        </div>
+            </Text>
+          </Box>
+        </Grid>
 
         {/* Performance Stats */}
         {status === 'running' && (
-          <div className="mt-4 pt-4 border-t grid grid-cols-3 gap-4 text-sm">
-            <div>
-              <div className="text-gray-600">Speed</div>
-              <div className="font-semibold">{progress.itemsPerSecond.toFixed(1)} records/sec</div>
-            </div>
-            <div>
-              <div className="text-gray-600">Current Batch</div>
-              <div className="font-semibold">
+          <Grid templateColumns="repeat(3, 1fr)" gap={4} mt={4} pt={4} borderTopWidth="1px" fontSize="sm">
+            <Box>
+              <Text color="gray.600">Speed</Text>
+              <Text fontWeight="semibold">{progress.itemsPerSecond.toFixed(1)} records/sec</Text>
+            </Box>
+            <Box>
+              <Text color="gray.600">Current Batch</Text>
+              <Text fontWeight="semibold">
                 {progress.currentBatch} / {progress.totalBatches}
-              </div>
-            </div>
-            <div>
-              <div className="text-gray-600">Est. Time Remaining</div>
-              <div className="font-semibold">
+              </Text>
+            </Box>
+            <Box>
+              <Text color="gray.600">Est. Time Remaining</Text>
+              <Text fontWeight="semibold">
                 {progress.estimatedTimeRemaining > 0
                   ? `${Math.floor(progress.estimatedTimeRemaining / 60)}m ${progress.estimatedTimeRemaining % 60}s`
                   : 'Calculating...'}
-              </div>
-            </div>
-          </div>
+              </Text>
+            </Box>
+          </Grid>
         )}
-      </div>
+      </Box>
 
       {/* Control Buttons */}
       {status !== 'completed' && status !== 'cancelled' && (
-        <div className="flex gap-2 mb-4">
+        <Flex gap={2} mb={4}>
           {status === 'running' ? (
-            <button
+            <Button
               onClick={handlePause}
-              className="px-6 py-2 bg-yellow-600 text-white rounded hover:bg-yellow-700"
+              colorScheme="warning"
+              size="md"
             >
               Pause
-            </button>
+            </Button>
           ) : (
-            <button
+            <Button
               onClick={handleResume}
-              className="px-6 py-2 bg-green-600 text-white rounded hover:bg-green-700"
+              colorScheme="success"
+              size="md"
             >
               Resume
-            </button>
+            </Button>
           )}
-          <button
+          <Button
             onClick={handleCancel}
-            className="px-6 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+            colorScheme="error"
+            size="md"
           >
             Cancel
-          </button>
-        </div>
+          </Button>
+        </Flex>
       )}
 
       {/* Failed Records Section */}
       {progress.failed > 0 && (
-        <div className="bg-red-50 border border-red-200 rounded p-4 mb-4">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-red-900">
+        <Box bg="error.50" borderWidth="1px" borderColor="error.200" borderRadius="md" p={4} mb={4}>
+          <Flex alignItems="center" justifyContent="space-between" mb={4}>
+            <Heading size="md" color="error.900">
               Failed Records ({progress.failed})
-            </h3>
-            <div className="flex gap-2">
-              <button
+            </Heading>
+            <Flex gap={2}>
+              <Button
                 onClick={handleExportFailed}
-                className="text-sm px-4 py-2 border border-red-600 text-red-600 rounded hover:bg-red-100"
+                size="sm"
+                variant="outline"
+                colorScheme="error"
               >
                 Export Failed
-              </button>
+              </Button>
               {status === 'completed' && (
-                <button
+                <Button
                   onClick={handleRetryFailed}
-                  className="text-sm px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+                  size="sm"
+                  colorScheme="error"
                 >
                   Retry All Failed
-                </button>
+                </Button>
               )}
-            </div>
-          </div>
+            </Flex>
+          </Flex>
 
-          <div className="max-h-96 overflow-y-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-red-100 sticky top-0">
-                <tr>
-                  <th className="px-4 py-2 text-left">Row</th>
-                  <th className="px-4 py-2 text-left">Error</th>
-                  <th className="px-4 py-2 text-left">Attempts</th>
-                </tr>
-              </thead>
-              <tbody>
+          <Box maxHeight="96" overflowY="auto">
+            <Table.Root size="sm">
+              <Table.Header position="sticky" top={0} bg="error.100">
+                <Table.Row>
+                  <Table.ColumnHeader>Row</Table.ColumnHeader>
+                  <Table.ColumnHeader>Error</Table.ColumnHeader>
+                  <Table.ColumnHeader>Attempts</Table.ColumnHeader>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
                 {failedRecords.slice(0, 50).map((record) => (
-                  <tr key={record.id} className="border-t border-red-200">
-                    <td className="px-4 py-2">{record.rowIndex + 1}</td>
-                    <td className="px-4 py-2 text-red-700">{record.error || 'Unknown error'}</td>
-                    <td className="px-4 py-2">{record.attempts}</td>
-                  </tr>
+                  <Table.Row key={record.id} borderTopWidth="1px" borderColor="error.200">
+                    <Table.Cell>{record.rowIndex + 1}</Table.Cell>
+                    <Table.Cell color="error.700">{record.error || 'Unknown error'}</Table.Cell>
+                    <Table.Cell>{record.attempts}</Table.Cell>
+                  </Table.Row>
                 ))}
-              </tbody>
-            </table>
+              </Table.Body>
+            </Table.Root>
             {failedRecords.length > 50 && (
-              <div className="p-4 text-center text-gray-600 text-sm">
+              <Box p={4} textAlign="center" color="gray.600" fontSize="sm">
                 Showing first 50 of {failedRecords.length} failed records
-              </div>
+              </Box>
             )}
-          </div>
-        </div>
+          </Box>
+        </Box>
       )}
 
       {/* Recent Activity Log */}
-      <div className="bg-white border border-gray-200 rounded p-4">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold">Record Status</h3>
-          <button
+      <Box bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="md" p={4}>
+        <Flex alignItems="center" justifyContent="space-between" mb={4}>
+          <Heading size="md">Record Status</Heading>
+          <Button
             onClick={() => setShowFailedOnly(!showFailedOnly)}
-            className="text-sm text-blue-600 hover:text-blue-700"
+            size="sm"
+            variant="ghost"
+            colorScheme="brand"
           >
             {showFailedOnly ? 'Show All' : 'Show Failed Only'}
-          </button>
-        </div>
+          </Button>
+        </Flex>
 
-        <div className="max-h-96 overflow-y-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 sticky top-0">
-              <tr>
-                <th className="px-4 py-2 text-left">Row</th>
-                <th className="px-4 py-2 text-left">Status</th>
-                <th className="px-4 py-2 text-left">Details</th>
-              </tr>
-            </thead>
-            <tbody>
+        <Box maxHeight="96" overflowY="auto">
+          <Table.Root size="sm">
+            <Table.Header position="sticky" top={0} bg="gray.50">
+              <Table.Row>
+                <Table.ColumnHeader>Row</Table.ColumnHeader>
+                <Table.ColumnHeader>Status</Table.ColumnHeader>
+                <Table.ColumnHeader>Details</Table.ColumnHeader>
+              </Table.Row>
+            </Table.Header>
+            <Table.Body>
               {displayRecords.slice(0, 100).map((record) => (
-                <tr key={record.id} className="border-t">
-                  <td className="px-4 py-2">{record.rowIndex + 1}</td>
-                  <td className="px-4 py-2">
-                    <span
-                      className={`inline-block px-2 py-1 rounded text-xs font-medium ${
-                        record.status === 'success'
-                          ? 'bg-green-100 text-green-700'
-                          : record.status === 'failed'
-                          ? 'bg-red-100 text-red-700'
-                          : record.status === 'retrying'
-                          ? 'bg-yellow-100 text-yellow-700'
-                          : 'bg-gray-100 text-gray-700'
-                      }`}
+                <Table.Row key={record.id} borderTopWidth="1px">
+                  <Table.Cell>{record.rowIndex + 1}</Table.Cell>
+                  <Table.Cell>
+                    <Box
+                      as="span"
+                      display="inline-block"
+                      px={2}
+                      py={1}
+                      borderRadius="md"
+                      fontSize="xs"
+                      fontWeight="medium"
+                      bg={
+                        record.status === 'success' ? 'success.100' :
+                        record.status === 'failed' ? 'error.100' :
+                        record.status === 'retrying' ? 'warning.100' : 'gray.100'
+                      }
+                      color={
+                        record.status === 'success' ? 'success.700' :
+                        record.status === 'failed' ? 'error.700' :
+                        record.status === 'retrying' ? 'warning.700' : 'gray.700'
+                      }
                     >
                       {record.status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-2 text-gray-600 truncate max-w-md">
+                    </Box>
+                  </Table.Cell>
+                  <Table.Cell color="gray.600" overflow="hidden" textOverflow="ellipsis" maxWidth="md">
                     {record.error || '-'}
-                  </td>
-                </tr>
+                  </Table.Cell>
+                </Table.Row>
               ))}
-            </tbody>
-          </table>
+            </Table.Body>
+          </Table.Root>
           {displayRecords.length > 100 && (
-            <div className="p-4 text-center text-gray-600 text-sm">
+            <Box p={4} textAlign="center" color="gray.600" fontSize="sm">
               Showing first 100 of {displayRecords.length} records
-            </div>
+            </Box>
           )}
-        </div>
-      </div>
+        </Box>
+      </Box>
 
       {/* Sticky Actions Footer - Only on completion */}
       {status === 'completed' && (
-        <div className="sticky-footer">
-          <div className="content-wrapper">
-            <div className="px-6 py-4 flex justify-between items-center">
-              <button
+        <Box
+          position="fixed"
+          bottom={0}
+          left={0}
+          right={0}
+          bg="white"
+          borderTopWidth="1px"
+          borderColor="gray.200"
+          boxShadow="0 -2px 8px rgba(0, 0, 0, 0.04)"
+          zIndex={10}
+        >
+          <Box maxWidth="1920px" margin="0 auto">
+            <Flex px={6} py={4} justifyContent="space-between" alignItems="center">
+              <Button
                 onClick={() => setState('FILE_UPLOAD')}
-                className="px-4 py-2 text-sm border border-gray-300 rounded hover:bg-gray-50"
+                size="sm"
+                variant="outline"
+                colorScheme="gray"
               >
                 Start New Ingestion
-              </button>
-              <div className="text-sm text-gray-600">
+              </Button>
+              <Text fontSize="sm" color="gray.600">
                 {progress.failed === 0
                   ? 'All records ingested successfully!'
                   : `${progress.completed} succeeded, ${progress.failed} failed`}
-              </div>
-            </div>
-          </div>
-        </div>
+              </Text>
+            </Flex>
+          </Box>
+        </Box>
       )}
-    </div>
+    </Box>
   );
 }

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import Editor from '@monaco-editor/react';
+import { Box, Button, Flex, Grid, Heading, Text, Stack } from '@chakra-ui/react';
 import { useWorkflowStore } from '../stores/workflowStore';
 import type { PayloadSample } from '../types';
 
@@ -156,9 +157,9 @@ export function PayloadPreview() {
 
   if (!transformResult || samples.length === 0) {
     return (
-      <div className="px-6 py-6">
-        <p className="text-sm text-gray-600">Generating payload previews...</p>
-      </div>
+      <Box px={6} py={6}>
+        <Text fontSize="sm" color="gray.600">Generating payload previews...</Text>
+      </Box>
     );
   }
 
@@ -169,158 +170,202 @@ export function PayloadPreview() {
   );
 
   return (
-    <div className="px-6 py-6 with-sticky-footer">
-      <div className="mb-4">
-        <h2 className="text-lg font-semibold text-gray-900">Payload Preview</h2>
-        <p className="text-sm text-gray-500 mt-1">
+    <Box px={6} py={6} pb="80px">
+      <Box mb={4}>
+        <Heading size="md" color="gray.900">Payload Preview</Heading>
+        <Text fontSize="sm" color="gray.500" mt={1}>
           Review the exact requests that will be sent to the API
-        </p>
-      </div>
+        </Text>
+      </Box>
 
       {/* Summary Card */}
-      <div className="bg-blue-50 border border-blue-200 rounded p-4 mb-4">
-        <h3 className="font-semibold text-blue-900 mb-2">Ready to Ingest</h3>
-        <div className="grid grid-cols-2 gap-4 text-sm">
-          <div>
-            <span className="text-blue-700">Total Records:</span>{' '}
-            <span className="font-semibold">{transformResult.successfulRecords}</span>
-          </div>
-          <div>
-            <span className="text-blue-700">Batch Size:</span>{' '}
-            <span className="font-semibold">{ingestionConfig.batchSize} concurrent</span>
-          </div>
-          <div>
-            <span className="text-blue-700">Estimated Time:</span>{' '}
-            <span className="font-semibold">~{estimatedTime} seconds</span>
-          </div>
-          <div>
-            <span className="text-blue-700">API Endpoint:</span>{' '}
-            <span className="font-semibold text-xs">{ingestionConfig.apiUrl}</span>
-          </div>
-        </div>
-      </div>
+      <Box bg="brand.50" borderWidth="1px" borderColor="brand.200" borderRadius="md" p={4} mb={4}>
+        <Heading size="sm" color="brand.900" mb={2}>Ready to Ingest</Heading>
+        <Grid templateColumns="repeat(2, 1fr)" gap={4} fontSize="sm">
+          <Box>
+            <Text as="span" color="brand.700">Total Records:</Text>{' '}
+            <Text as="span" fontWeight="semibold">{transformResult.successfulRecords}</Text>
+          </Box>
+          <Box>
+            <Text as="span" color="brand.700">Batch Size:</Text>{' '}
+            <Text as="span" fontWeight="semibold">{ingestionConfig.batchSize} concurrent</Text>
+          </Box>
+          <Box>
+            <Text as="span" color="brand.700">Estimated Time:</Text>{' '}
+            <Text as="span" fontWeight="semibold">~{estimatedTime} seconds</Text>
+          </Box>
+          <Box>
+            <Text as="span" color="brand.700">API Endpoint:</Text>{' '}
+            <Text as="span" fontWeight="semibold" fontSize="xs">{ingestionConfig.apiUrl}</Text>
+          </Box>
+        </Grid>
+      </Box>
 
       {/* Dry Run Results */}
       {dryRunResults && (
-        <div className={`border rounded p-3 mb-4 ${
-          dryRunResults.failed > 0 ? 'bg-red-50 border-red-200' : 'bg-green-50 border-green-200'
-        }`}>
-          <h3 className="font-semibold mb-2">
+        <Box
+          borderWidth="1px"
+          borderRadius="md"
+          p={3}
+          mb={4}
+          bg={dryRunResults.failed > 0 ? 'error.50' : 'success.50'}
+          borderColor={dryRunResults.failed > 0 ? 'error.200' : 'success.200'}
+        >
+          <Heading size="sm" mb={2}>
             {dryRunResults.failed > 0 ? '⚠️ Dry Run Results' : '✅ Dry Run Successful'}
-          </h3>
-          <p className="text-sm">
+          </Heading>
+          <Text fontSize="sm">
             Tested 5 records: {dryRunResults.success} succeeded, {dryRunResults.failed} failed
-          </p>
+          </Text>
           {dryRunResults.failed > 0 && (
-            <p className="text-sm text-red-700 mt-1">
+            <Text fontSize="sm" color="error.700" mt={1}>
               Check the console for error details. You may need to adjust your configuration.
-            </p>
+            </Text>
           )}
-        </div>
+        </Box>
       )}
 
       {/* Sample Payloads */}
-      <div className="bg-white border border-gray-200 rounded p-4 mb-4">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-semibold text-gray-900">Sample Requests</h3>
+      <Box bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="md" p={4} mb={4}>
+        <Flex alignItems="center" justifyContent="space-between" mb={3}>
+          <Heading size="sm" color="gray.900">Sample Requests</Heading>
           {samples.length > 5 && (
-            <button
+            <Button
               onClick={() => setShowAll(!showAll)}
-              className="text-sm text-blue-600 hover:text-blue-700"
+              size="sm"
+              variant="ghost"
+              colorScheme="brand"
             >
               {showAll ? 'Show First 5 Only' : `Show All ${samples.length}`}
-            </button>
+            </Button>
           )}
-        </div>
+        </Flex>
 
-        <div className="space-y-4">
+        <Stack gap={4}>
           {displaySamples.map((sample, idx) => (
-            <details key={idx} className="border rounded" open={idx === 0}>
-              <summary className="px-4 py-2 cursor-pointer hover:bg-gray-50 font-medium">
-                Record {sample.recordIndex + 1}
-              </summary>
-              <div className="border-t p-4 bg-gray-50 space-y-3">
-                <div>
-                  <div className="text-sm font-semibold mb-1">URL:</div>
-                  <code className="text-xs bg-white px-2 py-1 rounded border block">
-                    POST {sample.url}
-                  </code>
-                </div>
+            <Box key={idx} borderWidth="1px" borderRadius="md">
+              <details open={idx === 0}>
+                <Box
+                  as="summary"
+                  px={4}
+                  py={2}
+                  cursor="pointer"
+                  _hover={{ bg: 'gray.50' }}
+                  fontWeight="medium"
+                >
+                  Record {sample.recordIndex + 1}
+                </Box>
+                <Box borderTopWidth="1px" p={4} bg="gray.50">
+                  <Stack gap={3}>
+                    <Box>
+                      <Text fontSize="sm" fontWeight="semibold" mb={1}>URL:</Text>
+                      <Box
+                        as="code"
+                        fontSize="xs"
+                        bg="white"
+                        px={2}
+                        py={1}
+                        borderRadius="md"
+                        borderWidth="1px"
+                        display="block"
+                      >
+                        POST {sample.url}
+                      </Box>
+                    </Box>
 
-                <div>
-                  <div className="text-sm font-semibold mb-1">Headers:</div>
-                  <Editor
-                    height="120px"
-                    language="json"
-                    value={JSON.stringify(sample.headers, null, 2)}
-                    options={{
-                      readOnly: true,
-                      minimap: { enabled: false },
-                      scrollBeyondLastLine: false,
-                      fontSize: 12,
-                      lineNumbers: 'off',
-                    }}
-                    theme="vs-light"
-                  />
-                </div>
+                    <Box>
+                      <Text fontSize="sm" fontWeight="semibold" mb={1}>Headers:</Text>
+                      <Editor
+                        height="120px"
+                        language="json"
+                        value={JSON.stringify(sample.headers, null, 2)}
+                        options={{
+                          readOnly: true,
+                          minimap: { enabled: false },
+                          scrollBeyondLastLine: false,
+                          fontSize: 12,
+                          lineNumbers: 'off',
+                        }}
+                        theme="vs-light"
+                      />
+                    </Box>
 
-                <div>
-                  <div className="text-sm font-semibold mb-1">Body:</div>
-                  <Editor
-                    height="200px"
-                    language="json"
-                    value={JSON.stringify(sample.body, null, 2)}
-                    options={{
-                      readOnly: true,
-                      minimap: { enabled: false },
-                      scrollBeyondLastLine: false,
-                      fontSize: 12,
-                      lineNumbers: 'off',
-                    }}
-                    theme="vs-light"
-                  />
-                </div>
-              </div>
-            </details>
+                    <Box>
+                      <Text fontSize="sm" fontWeight="semibold" mb={1}>Body:</Text>
+                      <Editor
+                        height="200px"
+                        language="json"
+                        value={JSON.stringify(sample.body, null, 2)}
+                        options={{
+                          readOnly: true,
+                          minimap: { enabled: false },
+                          scrollBeyondLastLine: false,
+                          fontSize: 12,
+                          lineNumbers: 'off',
+                        }}
+                        theme="vs-light"
+                      />
+                    </Box>
+                  </Stack>
+                </Box>
+              </details>
+            </Box>
           ))}
-        </div>
-      </div>
+        </Stack>
+      </Box>
 
       {/* Sticky Actions Footer */}
-      <div className="sticky-footer">
-        <div className="content-wrapper">
-          <div className="px-6 py-4 flex justify-between items-center">
-            <button
+      <Box
+        position="fixed"
+        bottom={0}
+        left={0}
+        right={0}
+        bg="white"
+        borderTopWidth="1px"
+        borderColor="gray.200"
+        boxShadow="0 -2px 8px rgba(0, 0, 0, 0.04)"
+        zIndex={10}
+      >
+        <Box maxWidth="1920px" margin="0 auto">
+          <Flex px={6} py={4} justifyContent="space-between" alignItems="center">
+            <Button
               onClick={() => setState('MAPPING_CONFIG')}
-              className="px-4 py-2 text-sm border border-gray-300 rounded hover:bg-gray-50"
+              size="sm"
+              variant="outline"
+              colorScheme="gray"
             >
               Back to Mapping
-            </button>
+            </Button>
 
-            <div className="flex gap-2">
-              <button
+            <Flex gap={2}>
+              <Button
                 onClick={handleDownloadPayloads}
-                className="px-4 py-2 text-sm border border-blue-600 text-blue-600 rounded hover:bg-blue-50"
+                size="sm"
+                variant="outline"
+                colorScheme="brand"
               >
                 Download All Payloads
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleDryRun}
                 disabled={testingDryRun}
-                className="px-4 py-2 text-sm border border-green-600 text-green-600 rounded hover:bg-green-50 disabled:opacity-50"
+                size="sm"
+                variant="outline"
+                colorScheme="success"
               >
                 {testingDryRun ? 'Testing...' : 'Test with 5 Records'}
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleStartIngestion}
-                className="px-4 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
+                size="sm"
+                colorScheme="brand"
               >
                 START INGESTION →
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+              </Button>
+            </Flex>
+          </Flex>
+        </Box>
+      </Box>
+    </Box>
   );
 }

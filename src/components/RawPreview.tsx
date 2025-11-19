@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Editor from '@monaco-editor/react';
+import { Box, Button, Flex, Heading, Text, Spinner, Stack, Table } from '@chakra-ui/react';
 import { useWorkflowStore } from '../stores/workflowStore';
 import { FileParser } from '../services/fileParser';
 import type { RawPreview as RawPreviewType, ViewMode } from '../types';
@@ -49,28 +50,31 @@ export function RawPreview() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-16">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 mx-auto mb-3"></div>
-          <p className="text-sm text-gray-600">Loading file preview...</p>
-        </div>
-      </div>
+      <Flex alignItems="center" justifyContent="center" py={16}>
+        <Stack alignItems="center" gap={3}>
+          <Spinner size="lg" colorPalette="brand" borderWidth="3px" />
+          <Text fontSize="sm" color="gray.600">Loading file preview...</Text>
+        </Stack>
+      </Flex>
     );
   }
 
   if (error) {
     return (
-      <div className="px-6 py-6">
-        <div className="bg-red-50 border border-red-200 rounded p-4">
-          <p className="text-sm text-red-600">{error}</p>
-        </div>
-        <button
+      <Box px={6} py={6}>
+        <Box bg="error.50" borderWidth="1px" borderColor="error.200" borderRadius="md" p={4}>
+          <Text fontSize="sm" color="error.600">{error}</Text>
+        </Box>
+        <Button
           onClick={() => setState('FILE_UPLOAD')}
-          className="mt-4 px-4 py-2 text-sm border border-gray-300 rounded hover:bg-gray-50"
+          mt={4}
+          size="sm"
+          variant="outline"
+          colorScheme="gray"
         >
           Back to Upload
-        </button>
-      </div>
+        </Button>
+      </Box>
     );
   }
 
@@ -82,42 +86,38 @@ export function RawPreview() {
       : FileParser.convertToSpreadsheetView(preview);
 
   return (
-    <div className="px-6 py-6 with-sticky-footer">
+    <Box px={6} py={6} pb="80px">
       {/* Header with actions */}
-      <div className="flex items-center justify-between mb-4">
-        <div>
-          <h2 className="text-lg font-semibold text-gray-900">Raw File Preview</h2>
-          <p className="text-sm text-gray-500 mt-1">
+      <Flex alignItems="center" justifyContent="space-between" mb={4}>
+        <Box>
+          <Heading size="md" color="gray.900">Raw File Preview</Heading>
+          <Text fontSize="sm" color="gray.500" mt={1}>
             {preview.fileName} • {(preview.fileSize / 1024).toFixed(2)} KB • {preview.totalRows} rows
             {preview.preview && ' (showing first 1000)'}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <button
+          </Text>
+        </Box>
+        <Flex gap={2}>
+          <Button
             onClick={() => handleViewModeChange('spreadsheet')}
-            className={`px-3 py-1.5 text-sm rounded ${
-              viewMode === 'spreadsheet'
-                ? 'bg-blue-600 text-white'
-                : 'border border-gray-300 text-gray-700 hover:bg-gray-50'
-            }`}
+            size="sm"
+            colorScheme={viewMode === 'spreadsheet' ? 'brand' : 'gray'}
+            variant={viewMode === 'spreadsheet' ? 'solid' : 'outline'}
           >
             Spreadsheet View
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => handleViewModeChange('code-editor')}
-            className={`px-3 py-1.5 text-sm rounded ${
-              viewMode === 'code-editor'
-                ? 'bg-blue-600 text-white'
-                : 'border border-gray-300 text-gray-700 hover:bg-gray-50'
-            }`}
+            size="sm"
+            colorScheme={viewMode === 'code-editor' ? 'brand' : 'gray'}
+            variant={viewMode === 'code-editor' ? 'solid' : 'outline'}
           >
             Code Editor
-          </button>
-        </div>
-      </div>
+          </Button>
+        </Flex>
+      </Flex>
 
       {/* Full-width preview area */}
-      <div className="border border-gray-200 rounded overflow-hidden bg-white">
+      <Box borderWidth="1px" borderColor="gray.200" borderRadius="md" overflow="hidden" bg="white">
         {viewMode === 'code-editor' ? (
           <Editor
             height="calc(100vh - 300px)"
@@ -133,59 +133,72 @@ export function RawPreview() {
             theme="vs-light"
           />
         ) : (
-          <div className="overflow-auto" style={{ maxHeight: 'calc(100vh - 300px)' }}>
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th className="sticky top-0 bg-gray-50">#</th>
+          <Box overflowX="auto" maxHeight="calc(100vh - 300px)">
+            <Table.Root size="sm">
+              <Table.Header>
+                <Table.Row>
+                  <Table.ColumnHeader position="sticky" top={0} bg="gray.50">#</Table.ColumnHeader>
                   {(displayContent as any[][])[0]?.map((_, colIdx) => (
-                    <th key={colIdx} className="sticky top-0 bg-gray-50">
+                    <Table.ColumnHeader key={colIdx} position="sticky" top={0} bg="gray.50">
                       Col {colIdx + 1}
-                    </th>
+                    </Table.ColumnHeader>
                   ))}
-                </tr>
-              </thead>
-              <tbody>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
                 {(displayContent as any[][]).map((row, rowIdx) => (
-                  <tr key={rowIdx}>
-                    <td className="text-gray-500">{rowIdx + 1}</td>
+                  <Table.Row key={rowIdx} _hover={{ bg: 'gray.50' }}>
+                    <Table.Cell color="gray.500">{rowIdx + 1}</Table.Cell>
                     {row.map((cell, cellIdx) => (
-                      <td key={cellIdx} className="max-w-xs truncate">
+                      <Table.Cell key={cellIdx} maxWidth="xs" overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
                         {String(cell ?? '')}
-                      </td>
+                      </Table.Cell>
                     ))}
-                  </tr>
+                  </Table.Row>
                 ))}
-              </tbody>
-            </table>
+              </Table.Body>
+            </Table.Root>
             {preview.preview && (
-              <div className="px-4 py-3 text-center text-xs text-gray-500 border-t border-gray-100">
+              <Box px={4} py={3} textAlign="center" fontSize="xs" color="gray.500" borderTopWidth="1px" borderColor="gray.100">
                 Showing first 1000 rows of {preview.totalRows}
-              </div>
+              </Box>
             )}
-          </div>
+          </Box>
         )}
-      </div>
+      </Box>
 
       {/* Sticky Actions Footer */}
-      <div className="sticky-footer">
-        <div className="content-wrapper">
-          <div className="px-6 py-4 flex justify-between">
-            <button
+      <Box
+        position="fixed"
+        bottom={0}
+        left={0}
+        right={0}
+        bg="white"
+        borderTopWidth="1px"
+        borderColor="gray.200"
+        boxShadow="0 -2px 8px rgba(0, 0, 0, 0.04)"
+        zIndex={10}
+      >
+        <Box maxWidth="1920px" margin="0 auto">
+          <Flex px={6} py={4} justifyContent="space-between">
+            <Button
               onClick={() => setState('FILE_UPLOAD')}
-              className="px-4 py-2 text-sm border border-gray-300 rounded hover:bg-gray-50"
+              size="sm"
+              variant="outline"
+              colorScheme="gray"
             >
               Back
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleProceed}
-              className="px-4 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
+              size="sm"
+              colorScheme="brand"
             >
               Configure Parsing →
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+            </Button>
+          </Flex>
+        </Box>
+      </Box>
+    </Box>
   );
 }

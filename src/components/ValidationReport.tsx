@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Editor from '@monaco-editor/react';
+import { Box, Button, Flex, Grid, Heading, Text, Stack, Spinner } from '@chakra-ui/react';
 import { useWorkflowStore } from '../stores/workflowStore';
 import { TransformationEngine } from '../services/transformationEngine';
 import type { TransformResult } from '../types';
@@ -43,15 +44,15 @@ export function ValidationReport() {
 
   if (loading) {
     return (
-      <div className="px-6 py-16">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 mx-auto mb-3"></div>
-          <p className="text-sm text-gray-600 mb-1">Transforming data to JSON...</p>
-          <p className="text-xs text-gray-500">
+      <Box px={6} py={16}>
+        <Stack alignItems="center" gap={3}>
+          <Spinner size="lg" colorPalette="brand" borderWidth="3px" />
+          <Text fontSize="sm" color="gray.600">Transforming data to JSON...</Text>
+          <Text fontSize="xs" color="gray.500">
             {progress.current} / {progress.total} records processed
-          </p>
-        </div>
-      </div>
+          </Text>
+        </Stack>
+      </Box>
     );
   }
 
@@ -60,130 +61,155 @@ export function ValidationReport() {
   const successRate = ((result.successfulRecords / result.totalRecords) * 100).toFixed(1);
 
   return (
-    <div className="px-6 py-6 with-sticky-footer">
-      <div className="mb-4">
-        <h2 className="text-lg font-semibold text-gray-900">Transformation Results</h2>
-        <p className="text-sm text-gray-500 mt-1">Review the parsed data before proceeding</p>
-      </div>
+    <Box px={6} py={6} pb="80px">
+      <Box mb={4}>
+        <Heading size="md" color="gray.900">Transformation Results</Heading>
+        <Text fontSize="sm" color="gray.500" mt={1}>Review the parsed data before proceeding</Text>
+      </Box>
 
       {/* Summary Cards - Cleaner, more compact */}
-      <div className="grid grid-cols-3 gap-3 mb-6">
-        <div className="bg-white border border-gray-200 rounded p-3">
-          <div className="text-2xl font-bold text-green-600">{result.successfulRecords}</div>
-          <div className="text-xs text-gray-600 mt-0.5">Successfully Parsed</div>
-          <div className="text-xs text-gray-500 mt-1">{successRate}% success rate</div>
-        </div>
-        <div className="bg-white border border-gray-200 rounded p-3">
-          <div className="text-2xl font-bold text-red-600">{result.failedRecords}</div>
-          <div className="text-xs text-gray-600 mt-0.5">Failed to Parse</div>
-        </div>
-        <div className="bg-white border border-gray-200 rounded p-3">
-          <div className="text-2xl font-bold text-gray-900">{result.totalRecords}</div>
-          <div className="text-xs text-gray-600 mt-0.5">Total Records</div>
-        </div>
-      </div>
+      <Grid templateColumns="repeat(3, 1fr)" gap={3} mb={6}>
+        <Box bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="md" p={3}>
+          <Text fontSize="2xl" fontWeight="bold" color="success.600">{result.successfulRecords}</Text>
+          <Text fontSize="xs" color="gray.600" mt={0.5}>Successfully Parsed</Text>
+          <Text fontSize="xs" color="gray.500" mt={1}>{successRate}% success rate</Text>
+        </Box>
+        <Box bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="md" p={3}>
+          <Text fontSize="2xl" fontWeight="bold" color="error.600">{result.failedRecords}</Text>
+          <Text fontSize="xs" color="gray.600" mt={0.5}>Failed to Parse</Text>
+        </Box>
+        <Box bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="md" p={3}>
+          <Text fontSize="2xl" fontWeight="bold" color="gray.900">{result.totalRecords}</Text>
+          <Text fontSize="xs" color="gray.600" mt={0.5}>Total Records</Text>
+        </Box>
+      </Grid>
 
       {/* Successful Samples */}
       {result.successfulRecords > 0 && (
-        <div className="bg-white border border-gray-200 rounded p-4 mb-4">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-semibold text-gray-900">
+        <Box bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="md" p={4} mb={4}>
+          <Flex alignItems="center" justifyContent="space-between" mb={3}>
+            <Heading size="sm" color="gray.900">
               Sample Successful Records (JSON)
-            </h3>
+            </Heading>
             {result.successfulRecords > 10 && (
-              <button
+              <Button
                 onClick={() => setShowAllSuccessful(!showAllSuccessful)}
-                className="text-xs text-blue-600 hover:text-blue-700"
+                size="xs"
+                variant="ghost"
+                colorScheme="brand"
               >
                 {showAllSuccessful ? 'Show Samples Only' : `Show All ${result.successfulRecords}`}
-              </button>
+              </Button>
             )}
-          </div>
+          </Flex>
 
-          <div className="space-y-2">
+          <Stack gap={2}>
             {(showAllSuccessful ? result.parsedData : result.sampleRecords).map((record, idx) => (
-              <details key={idx} className="border border-gray-200 rounded" open={idx === 0}>
-                <summary className="px-3 py-2 text-sm cursor-pointer hover:bg-gray-50">
-                  Row {record.rowIndex + 1}
-                </summary>
-                <div className="border-t border-gray-200">
-                  <Editor
-                    height="180px"
-                    language="json"
-                    value={JSON.stringify(record.jsonData, null, 2)}
-                    options={{
-                      readOnly: true,
-                      minimap: { enabled: false },
-                      scrollBeyondLastLine: false,
-                      fontSize: 12,
-                    }}
-                    theme="vs-light"
-                  />
-                </div>
-              </details>
+              <Box key={idx} borderWidth="1px" borderColor="gray.200" borderRadius="md">
+                <details open={idx === 0}>
+                  <Box
+                    as="summary"
+                    px={3}
+                    py={2}
+                    fontSize="sm"
+                    cursor="pointer"
+                    _hover={{ bg: 'gray.50' }}
+                  >
+                    Row {record.rowIndex + 1}
+                  </Box>
+                  <Box borderTopWidth="1px" borderColor="gray.200">
+                    <Editor
+                      height="180px"
+                      language="json"
+                      value={JSON.stringify(record.jsonData, null, 2)}
+                      options={{
+                        readOnly: true,
+                        minimap: { enabled: false },
+                        scrollBeyondLastLine: false,
+                        fontSize: 12,
+                      }}
+                      theme="vs-light"
+                    />
+                  </Box>
+                </details>
+              </Box>
             ))}
-          </div>
-        </div>
+          </Stack>
+        </Box>
       )}
 
       {/* Failed Records */}
       {result.failedRecords > 0 && (
-        <div className="bg-red-50 border border-red-200 rounded p-4 mb-4">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-semibold text-red-900">Failed Records & Errors</h3>
+        <Box bg="error.50" borderWidth="1px" borderColor="error.200" borderRadius="md" p={4} mb={4}>
+          <Flex alignItems="center" justifyContent="space-between" mb={3}>
+            <Heading size="sm" color="error.900">Failed Records & Errors</Heading>
             {result.failedRecords > 10 && (
-              <button
+              <Button
                 onClick={() => setShowAllFailed(!showAllFailed)}
-                className="text-xs text-red-700 hover:text-red-800"
+                size="xs"
+                variant="ghost"
+                colorScheme="error"
               >
                 {showAllFailed ? 'Show Samples Only' : `Show All ${result.failedRecords}`}
-              </button>
+              </Button>
             )}
-          </div>
+          </Flex>
 
-          <div className="space-y-2">
+          <Stack gap={2}>
             {(showAllFailed ? result.validationErrors : result.failedSamples).map((error, idx) => (
-              <div key={idx} className="bg-white border border-red-300 rounded p-3">
-                <div className="text-sm font-medium text-red-900 mb-1">
+              <Box key={idx} bg="white" borderWidth="1px" borderColor="error.300" borderRadius="md" p={3}>
+                <Text fontSize="sm" fontWeight="medium" color="error.900" mb={1}>
                   Row {error.rowIndex + 1}: {error.error}
-                </div>
+                </Text>
                 {error.field && (
-                  <div className="text-xs text-red-700 mb-1">Field: {error.field}</div>
+                  <Text fontSize="xs" color="error.700" mb={1}>Field: {error.field}</Text>
                 )}
-                <div className="text-xs text-gray-600">
-                  <span className="font-medium">Raw value: </span>
-                  <code className="bg-gray-100 px-1 rounded">
+                <Text fontSize="xs" color="gray.600">
+                  <Text as="span" fontWeight="medium">Raw value: </Text>
+                  <Box as="code" bg="gray.100" px={1} borderRadius="sm" display="inline">
                     {JSON.stringify(error.rawValue)}
-                  </code>
-                </div>
+                  </Box>
+                </Text>
                 {error.suggestion && (
-                  <div className="text-xs text-blue-600 mt-1">
+                  <Text fontSize="xs" color="brand.600" mt={1}>
                     {error.suggestion}
-                  </div>
+                  </Text>
                 )}
-              </div>
+              </Box>
             ))}
-          </div>
+          </Stack>
 
-          <div className="mt-3 text-xs text-gray-700">
+          <Text fontSize="xs" color="gray.700" mt={3}>
             These records will be skipped during ingestion. You can fix them in the source file and re-upload.
-          </div>
-        </div>
+          </Text>
+        </Box>
       )}
 
       {/* Sticky Actions Footer */}
-      <div className="sticky-footer">
-        <div className="content-wrapper">
-          <div className="px-6 py-4 flex justify-between">
-            <button
+      <Box
+        position="fixed"
+        bottom={0}
+        left={0}
+        right={0}
+        bg="white"
+        borderTopWidth="1px"
+        borderColor="gray.200"
+        boxShadow="0 -2px 8px rgba(0, 0, 0, 0.04)"
+        zIndex={10}
+      >
+        <Box maxWidth="1920px" margin="0 auto">
+          <Flex px={6} py={4} justifyContent="space-between">
+            <Button
               onClick={() => setState('PARSING_CONFIG')}
-              className="px-4 py-2 text-sm border border-gray-300 rounded hover:bg-gray-50"
+              size="sm"
+              variant="outline"
+              colorScheme="gray"
             >
               Back to Settings
-            </button>
-            <div className="flex gap-2">
+            </Button>
+            <Flex gap={2}>
               {result.failedRecords > 0 && (
-                <button
+                <Button
                   onClick={() => {
                     // Export failed records as CSV for user to fix
                     const csv = result.validationErrors
@@ -196,24 +222,27 @@ export function ValidationReport() {
                     a.download = 'failed-records.csv';
                     a.click();
                   }}
-                  className="px-4 py-2 text-sm border border-red-300 text-red-700 rounded hover:bg-red-50"
+                  size="sm"
+                  variant="outline"
+                  colorScheme="error"
                 >
                   Export Failed Records
-                </button>
+                </Button>
               )}
-              <button
+              <Button
                 onClick={handleProceed}
                 disabled={result.successfulRecords === 0}
-                className="px-4 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
+                size="sm"
+                colorScheme="brand"
               >
                 {result.successfulRecords === 0
                   ? 'No Valid Records to Proceed'
                   : `Proceed with ${result.successfulRecords} Records →`}
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+              </Button>
+            </Flex>
+          </Flex>
+        </Box>
+      </Box>
+    </Box>
   );
 }
