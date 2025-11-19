@@ -1,5 +1,4 @@
 import { Box, Flex, Link, Button, Badge } from '@chakra-ui/react';
-import { keyframes } from '@emotion/react';
 import { useState } from 'react';
 import { useWorkflowStore } from './stores/workflowStore';
 import { FileUpload } from './components/FileUpload';
@@ -9,19 +8,6 @@ import { ValidationReport } from './components/ValidationReport';
 import { MappingConfig } from './components/MappingConfig';
 import { PayloadPreview } from './components/PayloadPreview';
 import { IngestionProgress } from './components/IngestionProgress';
-import { DropletIcon } from './components/DropletIcon';
-
-const gentleDrop = keyframes`
-  0% {
-    transform: translateY(-2px);
-  }
-  50% {
-    transform: translateY(2px);
-  }
-  100% {
-    transform: translateY(-2px);
-  }
-`;
 
 function App() {
   const { state, reset } = useWorkflowStore();
@@ -60,60 +46,71 @@ function App() {
                   cursor="pointer"
                   onClick={handleStartOver}
                 >
-                  <img src="/enterspeed-logo-black.svg" alt="Enterspeed" style={{ height: '1.5rem' }} />
+                  <Box
+                    display="inline-block"
+                    css={{
+                      '& > img': {
+                        height: '1.5rem',
+                        transition: 'all 0.2s ease',
+                      },
+                      '&:hover > img': {
+                        filter: 'brightness(0) saturate(100%) invert(36%) sepia(89%) saturate(1843%) hue-rotate(198deg) brightness(95%) contrast(101%)',
+                        transform: 'scale(1.02)',
+                      },
+                    }}
+                  >
+                    <img src="/enterspeed-logo-black.svg" alt="Enterspeed" />
+                  </Box>
                   <Box fontSize="sm" color="gray.300">|</Box>
                   <Flex alignItems="center" gap={2}>
-                    <Box animation={`${gentleDrop} 2s ease-in-out infinite`}>
-                      <DropletIcon size="md" />
-                    </Box>
                     <Box fontSize="md" fontWeight="semibold" color="gray.900">Drop</Box>
+                    <Box
+                      position="relative"
+                      onMouseEnter={() => setShowTooltip(true)}
+                      onMouseLeave={() => setShowTooltip(false)}
+                    >
+                      <Badge
+                        colorScheme="orange"
+                        fontSize="xs"
+                        px={2}
+                        py={0.5}
+                        borderRadius="md"
+                        cursor="help"
+                      >
+                        ALPHA
+                      </Badge>
+                      {showTooltip && (
+                        <Box
+                          position="absolute"
+                          top="calc(100% + 8px)"
+                          left="50%"
+                          transform="translateX(-50%)"
+                          bg="gray.800"
+                          color="white"
+                          px={4}
+                          py={2.5}
+                          borderRadius="md"
+                          fontSize="sm"
+                          zIndex={1000}
+                          boxShadow="lg"
+                          width="400px"
+                          _before={{
+                            content: '""',
+                            position: 'absolute',
+                            bottom: '100%',
+                            left: '50%',
+                            transform: 'translateX(-50%)',
+                            borderWidth: '0 6px 6px 6px',
+                            borderStyle: 'solid',
+                            borderColor: 'transparent transparent gray.800 transparent',
+                          }}
+                        >
+                          Demo tool - unofficial, community-supported demonstration of the Enterspeed Ingest API. Not covered by official support.
+                        </Box>
+                      )}
+                    </Box>
                   </Flex>
                 </Flex>
-                <Box
-                  position="relative"
-                  onMouseEnter={() => setShowTooltip(true)}
-                  onMouseLeave={() => setShowTooltip(false)}
-                >
-                  <Badge
-                    colorScheme="orange"
-                    fontSize="xs"
-                    px={2}
-                    py={0.5}
-                    borderRadius="md"
-                    cursor="help"
-                  >
-                    ALPHA
-                  </Badge>
-                  {showTooltip && (
-                    <Box
-                      position="absolute"
-                      top="calc(100% + 8px)"
-                      left="50%"
-                      transform="translateX(-50%)"
-                      bg="gray.800"
-                      color="white"
-                      px={4}
-                      py={2.5}
-                      borderRadius="md"
-                      fontSize="sm"
-                      zIndex={1000}
-                      boxShadow="lg"
-                      width="400px"
-                      _before={{
-                        content: '""',
-                        position: 'absolute',
-                        bottom: '100%',
-                        left: '50%',
-                        transform: 'translateX(-50%)',
-                        borderWidth: '0 6px 6px 6px',
-                        borderStyle: 'solid',
-                        borderColor: 'transparent transparent gray.800 transparent',
-                      }}
-                    >
-                      Demo tool - unofficial, community-supported demonstration of the Enterspeed Ingest API. Not covered by official support.
-                    </Box>
-                  )}
-                </Box>
               </Flex>
 
               <Flex alignItems="center" gap={4}>
