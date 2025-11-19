@@ -9,8 +9,8 @@ export function IngestionProgress() {
   const [progress, setProgress] = useState<IngestionProgressType | null>(null);
   const [records, setRecords] = useState<IngestionRecord[]>([]);
   const [status, setStatus] = useState<'running' | 'paused' | 'completed' | 'cancelled'>('running');
-  const [showFailedOnly, setShowFailedOnly] = useState(false);
   const engineRef = useRef<IngestionEngine | null>(null);
+  const lastUpdateRef = useRef<number>(0);
 
   useEffect(() => {
     if (!transformResult || !ingestionConfig) return;
@@ -19,13 +19,27 @@ export function IngestionProgress() {
       ingestionConfig,
       transformResult.parsedData,
       (newProgress, newRecords) => {
-        setProgress(newProgress);
-        setRecords(newRecords);
+        const now = Date.now();
+        // Throttle updates to every 500ms to reduce browser load
+        if (now - lastUpdateRef.current > 500 || newProgress.completed + newProgress.failed === newProgress.total) {
+          setProgress(newProgress);
+          // Only store failed records to reduce memory usage
+          setRecords(newRecords.filter(r => r.status === 'failed'));
+          lastUpdateRef.current = now;
+        } else {
+          // Always update failed records immediately
+          const failedRecords = newRecords.filter(r => r.status === 'failed');
+          if (failedRecords.length !== records.length) {
+            setRecords(failedRecords);
+          }
+        }
 
         // Check if completed
         const total = newProgress.completed + newProgress.failed;
         if (total === newProgress.total && newProgress.inProgress === 0) {
           setStatus('completed');
+          setProgress(newProgress);
+          setRecords(newRecords.filter(r => r.status === 'failed'));
         }
       }
     );
@@ -98,8 +112,6 @@ export function IngestionProgress() {
 
   const progressPercentage = ((progress.completed + progress.failed) / progress.total) * 100;
   const successRate = progress.completed / (progress.completed + progress.failed || 1) * 100;
-  const failedRecords = records.filter((r) => r.status === 'failed');
-  const displayRecords = showFailedOnly ? failedRecords : records;
 
   return (
     <Box px={6} py={6} pb="80px">
@@ -115,78 +127,28 @@ export function IngestionProgress() {
         </Text>
       </Box>
 
-      {/* Progress Bar */}
-      <Box bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="md" p={4} mb={4}>
-        <Box mb={4}>
-          <Flex justifyContent="space-between" fontSize="sm" mb={2}>
-            <Text fontWeight="medium">Overall Progress</Text>
-            <Text color="gray.600">
-              {progress.completed + progress.failed} / {progress.total} ({progressPercentage.toFixed(1)}%)
-            </Text>
-          </Flex>
-          <Box width="100%" bg="gray.200" borderRadius="full" height="16px" overflow="hidden">
-            <Flex height="100%">
-              <Box
-                bg="success.500"
-                transition="all 0.3s"
-                width={`${(progress.completed / progress.total) * 100}%`}
-              />
-              <Box
-                bg="error.500"
-                transition="all 0.3s"
-                width={`${(progress.failed / progress.total) * 100}%`}
-              />
-            </Flex>
-          </Box>
+      {/* Simplified Stats */}
+      <Grid templateColumns="repeat(3, 1fr)" gap={4} mb={4}>
+        <Box bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="md" p={4}>
+          <Text fontSize="sm" color="gray.600" mb={1}>Processed</Text>
+          <Text fontSize="3xl" fontWeight="bold" color="gray.900">
+            {progress.completed + progress.failed}
+          </Text>
+          <Text fontSize="sm" color="gray.500">of {progress.total} ({progressPercentage.toFixed(1)}%)</Text>
         </Box>
-
-        {/* Stats Grid */}
-        <Grid templateColumns="repeat(4, 1fr)" gap={4} fontSize="sm">
-          <Box>
-            <Text color="gray.600">Successful</Text>
-            <Text fontSize="2xl" fontWeight="bold" color="success.600">{progress.completed}</Text>
-            <Text fontSize="xs" color="gray.500">{successRate.toFixed(1)}% success</Text>
-          </Box>
-          <Box>
-            <Text color="gray.600">Failed</Text>
-            <Text fontSize="2xl" fontWeight="bold" color="error.600">{progress.failed}</Text>
-          </Box>
-          <Box>
-            <Text color="gray.600">In Progress</Text>
-            <Text fontSize="2xl" fontWeight="bold" color="brand.600">{progress.inProgress}</Text>
-          </Box>
-          <Box>
-            <Text color="gray.600">Remaining</Text>
-            <Text fontSize="2xl" fontWeight="bold" color="gray.600">
-              {progress.total - progress.completed - progress.failed}
-            </Text>
-          </Box>
-        </Grid>
-
-        {/* Performance Stats */}
-        {status === 'running' && (
-          <Grid templateColumns="repeat(3, 1fr)" gap={4} mt={4} pt={4} borderTopWidth="1px" fontSize="sm">
-            <Box>
-              <Text color="gray.600">Speed</Text>
-              <Text fontWeight="semibold">{progress.itemsPerSecond.toFixed(1)} records/sec</Text>
-            </Box>
-            <Box>
-              <Text color="gray.600">Current Batch</Text>
-              <Text fontWeight="semibold">
-                {progress.currentBatch} / {progress.totalBatches}
-              </Text>
-            </Box>
-            <Box>
-              <Text color="gray.600">Est. Time Remaining</Text>
-              <Text fontWeight="semibold">
-                {progress.estimatedTimeRemaining > 0
-                  ? `${Math.floor(progress.estimatedTimeRemaining / 60)}m ${progress.estimatedTimeRemaining % 60}s`
-                  : 'Calculating...'}
-              </Text>
-            </Box>
-          </Grid>
-        )}
-      </Box>
+        <Box bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="md" p={4}>
+          <Text fontSize="sm" color="gray.600" mb={1}>Successful</Text>
+          <Text fontSize="3xl" fontWeight="bold" color="success.600">{progress.completed}</Text>
+          <Text fontSize="sm" color="gray.500">{successRate.toFixed(1)}% success rate</Text>
+        </Box>
+        <Box bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="md" p={4}>
+          <Text fontSize="sm" color="gray.600" mb={1}>Failed</Text>
+          <Text fontSize="3xl" fontWeight="bold" color="error.600">{progress.failed}</Text>
+          {progress.failed > 0 && (
+            <Text fontSize="sm" color="error.500">See details below</Text>
+          )}
+        </Box>
+      </Grid>
 
       {/* Control Buttons */}
       {status !== 'completed' && status !== 'cancelled' && (
@@ -218,11 +180,11 @@ export function IngestionProgress() {
         </Flex>
       )}
 
-      {/* Failed Records Section */}
+      {/* Failed Records Section - Only shown if there are failures */}
       {progress.failed > 0 && (
         <Box bg="error.50" borderWidth="1px" borderColor="error.200" borderRadius="md" p={4} mb={4}>
           <Flex alignItems="center" justifyContent="space-between" mb={4}>
-            <Heading size="md" color="error.900">
+            <Heading size="sm" color="error.900">
               Failed Records ({progress.failed})
             </Heading>
             <Flex gap={2}>
@@ -240,104 +202,46 @@ export function IngestionProgress() {
                   size="sm"
                   colorScheme="error"
                 >
-                  Retry All Failed
+                  Retry Failed
                 </Button>
               )}
             </Flex>
           </Flex>
 
-          <Box maxHeight="96" overflowY="auto">
+          <Box maxHeight="96" overflowY="auto" bg="white" borderRadius="md">
             <Table.Root size="sm">
-              <Table.Header position="sticky" top={0} bg="error.100">
+              <Table.Header position="sticky" top={0} bg="error.100" zIndex={1}>
                 <Table.Row>
-                  <Table.ColumnHeader>Row</Table.ColumnHeader>
-                  <Table.ColumnHeader>Error</Table.ColumnHeader>
-                  <Table.ColumnHeader>Attempts</Table.ColumnHeader>
+                  <Table.ColumnHeader width="80px">Row</Table.ColumnHeader>
+                  <Table.ColumnHeader>Error Message</Table.ColumnHeader>
+                  <Table.ColumnHeader width="100px">Attempts</Table.ColumnHeader>
                 </Table.Row>
               </Table.Header>
               <Table.Body>
-                {failedRecords.slice(0, 50).map((record) => (
+                {records.map((record) => (
                   <Table.Row key={record.id} borderTopWidth="1px" borderColor="error.200">
-                    <Table.Cell>{record.rowIndex + 1}</Table.Cell>
-                    <Table.Cell color="error.700">{record.error || 'Unknown error'}</Table.Cell>
+                    <Table.Cell fontWeight="medium">{record.rowIndex + 1}</Table.Cell>
+                    <Table.Cell color="error.700" fontSize="sm">{record.error || 'Unknown error'}</Table.Cell>
                     <Table.Cell>{record.attempts}</Table.Cell>
                   </Table.Row>
                 ))}
               </Table.Body>
             </Table.Root>
-            {failedRecords.length > 50 && (
-              <Box p={4} textAlign="center" color="gray.600" fontSize="sm">
-                Showing first 50 of {failedRecords.length} failed records
-              </Box>
-            )}
           </Box>
         </Box>
       )}
 
-      {/* Recent Activity Log */}
-      <Box bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="md" p={4}>
-        <Flex alignItems="center" justifyContent="space-between" mb={4}>
-          <Heading size="md">Record Status</Heading>
-          <Button
-            onClick={() => setShowFailedOnly(!showFailedOnly)}
-            size="sm"
-            variant="ghost"
-            colorScheme="brand"
-          >
-            {showFailedOnly ? 'Show All' : 'Show Failed Only'}
-          </Button>
-        </Flex>
-
-        <Box maxHeight="96" overflowY="auto">
-          <Table.Root size="sm">
-            <Table.Header position="sticky" top={0} bg="gray.50">
-              <Table.Row>
-                <Table.ColumnHeader>Row</Table.ColumnHeader>
-                <Table.ColumnHeader>Status</Table.ColumnHeader>
-                <Table.ColumnHeader>Details</Table.ColumnHeader>
-              </Table.Row>
-            </Table.Header>
-            <Table.Body>
-              {displayRecords.slice(0, 100).map((record) => (
-                <Table.Row key={record.id} borderTopWidth="1px">
-                  <Table.Cell>{record.rowIndex + 1}</Table.Cell>
-                  <Table.Cell>
-                    <Box
-                      as="span"
-                      display="inline-block"
-                      px={2}
-                      py={1}
-                      borderRadius="md"
-                      fontSize="xs"
-                      fontWeight="medium"
-                      bg={
-                        record.status === 'success' ? 'success.100' :
-                        record.status === 'failed' ? 'error.100' :
-                        record.status === 'retrying' ? 'warning.100' : 'gray.100'
-                      }
-                      color={
-                        record.status === 'success' ? 'success.700' :
-                        record.status === 'failed' ? 'error.700' :
-                        record.status === 'retrying' ? 'warning.700' : 'gray.700'
-                      }
-                    >
-                      {record.status}
-                    </Box>
-                  </Table.Cell>
-                  <Table.Cell color="gray.600" overflow="hidden" textOverflow="ellipsis" maxWidth="md">
-                    {record.error || '-'}
-                  </Table.Cell>
-                </Table.Row>
-              ))}
-            </Table.Body>
-          </Table.Root>
-          {displayRecords.length > 100 && (
-            <Box p={4} textAlign="center" color="gray.600" fontSize="sm">
-              Showing first 100 of {displayRecords.length} records
-            </Box>
-          )}
+      {/* Success message when no failures */}
+      {status === 'completed' && progress.failed === 0 && (
+        <Box bg="success.50" borderWidth="1px" borderColor="success.200" borderRadius="md" p={6} textAlign="center">
+          <Text fontSize="lg" fontWeight="semibold" color="success.700" mb={1}>
+            All {progress.completed} records ingested successfully!
+          </Text>
+          <Text fontSize="sm" color="success.600">
+            No errors encountered during ingestion.
+          </Text>
         </Box>
-      </Box>
+      )}
 
       {/* Sticky Actions Footer - Only on completion */}
       {status === 'completed' && (
