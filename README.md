@@ -1,10 +1,21 @@
-# Enterspeed Data Ingester - POC
+# Enterspeed Drop (Alpha)
 
-A client-side React application for ingesting data to Enterspeed with multi-stage validation workflow.
+> **⚠️ ALPHA VERSION - DEMO TOOL**
+> This is an **unofficial, community-supported demonstration** of the Enterspeed Ingest API.
+> Not covered by official Enterspeed support. Use at your own discretion for testing and experimentation.
 
-## Features Implemented
+**Enterspeed Drop** is a client-side React application that provides a visual interface for ingesting data into Enterspeed. It guides you through a multi-stage workflow to upload, transform, validate, map, and ingest data from CSV, JSON, or Excel files into the Enterspeed platform.
 
-### ✅ ALL 7 STAGES COMPLETE
+## What is this tool for?
+
+This tool is designed to help developers and content teams:
+- **Experiment** with the [Enterspeed Ingest API](https://docs.enterspeed.com/ingest) without writing code
+
+For production use cases, please refer to the [official Enterspeed documentation](https://docs.enterspeed.com/).
+
+## Key Features
+
+### 7-Stage Ingestion Workflow
 1. **File Upload** - Drag & drop or select CSV, JSON, or Excel files
 2. **Raw Preview** - View uploaded data in spreadsheet or code editor mode
 3. **Parsing Configuration** - Configure how to parse the file (headers, delimiters, etc.)
@@ -108,52 +119,10 @@ src/
 └── App.tsx                     # Main app with workflow router
 ```
 
-## API Integration Pattern
+## Useful Links
 
-Based on the existing Python script (`ingest_f_engel.py`), the Enterspeed API expects:
-
-```typescript
-POST http://localhost:5168/v1/indices/{indexId}/documents
-
-Headers:
-- X-Tenant-Id: {tenant-id}
-- X-Id: {unique-record-id}  // From data
-- Content-Type: application/json
-
-Body: {
-  // Mapped fields from CSV/JSON
-}
-```
-
-## Next Steps to Complete
-
-### Phase 1: Field Mapping (Next Up)
-- [ ] Create `MappingConfig.tsx` component
-- [ ] Drag-and-drop field mapper
-- [ ] API configuration (URL, tenant ID, headers)
-- [ ] ID field selection for X-Id header
-- [ ] Field transformation options (string, number, date)
-
-### Phase 2: Payload Preview
-- [ ] Create `PayloadPreview.tsx` component
-- [ ] Show sample HTTP requests (headers + body)
-- [ ] "Test with 5 records" dry-run button
-- [ ] Download all payloads option
-
-### Phase 3: Ingestion Engine
-- [ ] Create `IngestionProgress.tsx` component
-- [ ] Batch processing (configurable concurrency)
-- [ ] Real-time progress tracking
-- [ ] Failed records management
-- [ ] Retry functionality
-- [ ] Pause/resume/cancel
-
-### Phase 4: Polish
-- [ ] IndexedDB persistence for large files
-- [ ] Configuration presets (save/load)
-- [ ] History of past ingestions
-- [ ] Export logs
-- [ ] Better error messages
+- **[Enterspeed Documentation](https://docs.enterspeed.com/)** - Official documentation for all Enterspeed features
+- **[Ingest API Guide](https://docs.enterspeed.com/ingest)** - Learn how to use the Enterspeed Ingest API
 
 ## Development Notes
 
@@ -175,10 +144,34 @@ Body: {
 - Web Workers for parsing (future optimization)
 - Batch processing to avoid blocking UI
 
-## Security Notes
+## Important Notes
 
-⚠️ This is a client-side application:
-- API keys are stored in memory only
-- No server-side storage
-- CORS must be enabled on the API
-- Use HTTPS for production APIs
+### Alpha Version Disclaimer
+- This tool is in **alpha stage** and may contain bugs or incomplete features
+- Not officially supported by Enterspeed
+- Community-maintained demonstration project
+- Use for testing, experimentation, and learning purposes
+
+### Security Considerations
+
+⚠️ This is a **client-side application**:
+- API keys are stored in memory only (never persisted)
+- No server-side storage or logging
+- All data processing happens in your browser
+- CORS must be enabled on the target API endpoint
+- Always use HTTPS for production API endpoints
+
+### Getting Help
+
+For questions about **Enterspeed itself**, please use official support channels:
+- [Enterspeed Documentation](https://docs.enterspeed.com/)
+
+For issues with **this demo tool specifically**, please open an issue in this repository.
+
+## Contributing
+
+This is a community demo project. Contributions, bug reports, and feedback are welcome! Please note this tool is provided as-is without official support guarantees.
+
+## License
+
+This project is provided as a demonstration tool. Please refer to the LICENSE file for details.
