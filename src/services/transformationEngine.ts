@@ -128,6 +128,7 @@ export class TransformationEngine {
             validationErrors,
             sampleRecords: parsedData.slice(0, 10),
             failedSamples: validationErrors.slice(0, 10),
+            fileName: file.name,
           });
         },
       });
@@ -226,6 +227,7 @@ export class TransformationEngine {
       validationErrors,
       sampleRecords: parsedData.slice(0, 10),
       failedSamples: validationErrors.slice(0, 10),
+      fileName: file.name,
     };
   }
 
@@ -331,6 +333,7 @@ export class TransformationEngine {
       validationErrors,
       sampleRecords: parsedData.slice(0, 10),
       failedSamples: validationErrors.slice(0, 10),
+      fileName: file.name,
     };
   }
 

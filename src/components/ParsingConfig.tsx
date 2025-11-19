@@ -8,15 +8,15 @@ export function ParsingConfig() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-8">
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold">Configure Parsing Settings</h2>
-        <p className="text-gray-600 text-sm mt-1">
+    <div className="px-6 py-6 with-sticky-footer">
+      <div className="mb-4">
+        <h2 className="text-lg font-semibold text-gray-900">Configure Parsing Settings</h2>
+        <p className="text-sm text-gray-500 mt-1">
           Adjust how your file should be parsed
         </p>
       </div>
 
-      <div className="bg-white border rounded-lg p-6 space-y-6">
+      <div className="bg-white border border-gray-200 rounded p-4 space-y-4">
         {parsingConfig.fileType === 'csv' && (
           <div className="space-y-4">
             <h3 className="font-semibold text-lg">CSV Options</h3>
@@ -203,19 +203,24 @@ export function ParsingConfig() {
         )}
       </div>
 
-      <div className="mt-6 flex justify-between">
-        <button
-          onClick={() => setState('RAW_PREVIEW')}
-          className="px-6 py-2 border border-gray-300 rounded hover:bg-gray-50"
-        >
-          Back to Preview
-        </button>
-        <button
-          onClick={handleApplyParsing}
-          className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-        >
-          Apply & Transform to JSON →
-        </button>
+      {/* Sticky Actions Footer */}
+      <div className="sticky-footer">
+        <div className="content-wrapper">
+          <div className="px-6 py-4 flex justify-between">
+            <button
+              onClick={() => setState('RAW_PREVIEW')}
+              className="px-4 py-2 text-sm border border-gray-300 rounded hover:bg-gray-50"
+            >
+              Back to Preview
+            </button>
+            <button
+              onClick={handleApplyParsing}
+              className="px-4 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
+            >
+              Apply & Transform to JSON →
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

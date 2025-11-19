@@ -35,10 +35,12 @@ const initialState: WorkflowData = {
   },
   transformResult: null,
   ingestionConfig: {
+    target: 'enterspeed',
     apiUrl: 'https://api.enterspeed.com/ingest/v2/{{id}}',
     headers: {
       'Content-Type': 'application/json',
       'X-Enterspeed-Type': 'Entity',
+      'X-Enterspeed-System': 'drop',
       'x-api-key': '',
     },
     idField: '',
@@ -46,6 +48,8 @@ const initialState: WorkflowData = {
     batchSize: 5,
     delayBetweenBatches: 100,
     forceUpdate: false,
+    includeSourceFile: false,
+    indexAlias: '',
   },
   payloadPreview: null,
   ingestionProgress: null,

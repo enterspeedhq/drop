@@ -59,6 +59,11 @@ export function PayloadPreview() {
       payload.ts = Date.now();
     }
 
+    // Add source filename if enabled
+    if (ingestionConfig.includeSourceFile && transformResult?.fileName) {
+      payload.source = transformResult.fileName;
+    }
+
     return payload;
   };
 
@@ -71,7 +76,14 @@ export function PayloadPreview() {
 
   const buildUrl = (jsonData: Record<string, any>, rowIndex: number): string => {
     const idValue = getIdValue(jsonData, rowIndex);
-    return ingestionConfig.apiUrl.replace(/\{\{id\}\}/g, idValue);
+    let url = ingestionConfig.apiUrl.replace(/\{\{id\}\}/g, idValue);
+
+    // Replace indexAlias for Speedtrain
+    if (ingestionConfig.target === 'speedtrain' && ingestionConfig.indexAlias) {
+      url = url.replace(/\{\{indexAlias\}\}/g, ingestionConfig.indexAlias);
+    }
+
+    return url;
   };
 
   const handleDryRun = async () => {
@@ -144,8 +156,8 @@ export function PayloadPreview() {
 
   if (!transformResult || samples.length === 0) {
     return (
-      <div className="max-w-4xl mx-auto p-8">
-        <p className="text-gray-600">Generating payload previews...</p>
+      <div className="px-6 py-6">
+        <p className="text-sm text-gray-600">Generating payload previews...</p>
       </div>
     );
   }
@@ -157,16 +169,16 @@ export function PayloadPreview() {
   );
 
   return (
-    <div className="max-w-6xl mx-auto p-8">
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold">Payload Preview</h2>
-        <p className="text-gray-600 text-sm mt-1">
+    <div className="px-6 py-6 with-sticky-footer">
+      <div className="mb-4">
+        <h2 className="text-lg font-semibold text-gray-900">Payload Preview</h2>
+        <p className="text-sm text-gray-500 mt-1">
           Review the exact requests that will be sent to the API
         </p>
       </div>
 
       {/* Summary Card */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6">
+      <div className="bg-blue-50 border border-blue-200 rounded p-4 mb-4">
         <h3 className="font-semibold text-blue-900 mb-2">Ready to Ingest</h3>
         <div className="grid grid-cols-2 gap-4 text-sm">
           <div>
@@ -190,7 +202,7 @@ export function PayloadPreview() {
 
       {/* Dry Run Results */}
       {dryRunResults && (
-        <div className={`border rounded-lg p-4 mb-6 ${
+        <div className={`border rounded p-3 mb-4 ${
           dryRunResults.failed > 0 ? 'bg-red-50 border-red-200' : 'bg-green-50 border-green-200'
         }`}>
           <h3 className="font-semibold mb-2">
@@ -208,9 +220,9 @@ export function PayloadPreview() {
       )}
 
       {/* Sample Payloads */}
-      <div className="bg-white border rounded-lg p-6 mb-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold">Sample Requests</h3>
+      <div className="bg-white border border-gray-200 rounded p-4 mb-4">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-sm font-semibold text-gray-900">Sample Requests</h3>
           {samples.length > 5 && (
             <button
               onClick={() => setShowAll(!showAll)}
@@ -274,35 +286,39 @@ export function PayloadPreview() {
         </div>
       </div>
 
-      {/* Action Buttons */}
-      <div className="flex justify-between items-center">
-        <button
-          onClick={() => setState('MAPPING_CONFIG')}
-          className="px-6 py-2 border border-gray-300 rounded hover:bg-gray-50"
-        >
-          Back to Mapping
-        </button>
+      {/* Sticky Actions Footer */}
+      <div className="sticky-footer">
+        <div className="content-wrapper">
+          <div className="px-6 py-4 flex justify-between items-center">
+            <button
+              onClick={() => setState('MAPPING_CONFIG')}
+              className="px-4 py-2 text-sm border border-gray-300 rounded hover:bg-gray-50"
+            >
+              Back to Mapping
+            </button>
 
-        <div className="flex gap-3">
-          <button
-            onClick={handleDownloadPayloads}
-            className="px-6 py-2 border border-blue-600 text-blue-600 rounded hover:bg-blue-50"
-          >
-            Download All Payloads
-          </button>
-          <button
-            onClick={handleDryRun}
-            disabled={testingDryRun}
-            className="px-6 py-2 border border-green-600 text-green-600 rounded hover:bg-green-50 disabled:opacity-50"
-          >
-            {testingDryRun ? 'Testing...' : 'Test with 5 Records'}
-          </button>
-          <button
-            onClick={handleStartIngestion}
-            className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-          >
-            START INGESTION →
-          </button>
+            <div className="flex gap-2">
+              <button
+                onClick={handleDownloadPayloads}
+                className="px-4 py-2 text-sm border border-blue-600 text-blue-600 rounded hover:bg-blue-50"
+              >
+                Download All Payloads
+              </button>
+              <button
+                onClick={handleDryRun}
+                disabled={testingDryRun}
+                className="px-4 py-2 text-sm border border-green-600 text-green-600 rounded hover:bg-green-50 disabled:opacity-50"
+              >
+                {testingDryRun ? 'Testing...' : 'Test with 5 Records'}
+              </button>
+              <button
+                onClick={handleStartIngestion}
+                className="px-4 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
+              >
+                START INGESTION →
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

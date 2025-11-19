@@ -75,6 +75,7 @@ export interface TransformResult {
   validationErrors: ValidationError[];
   sampleRecords: ParsedRecord[];
   failedSamples: ValidationError[];
+  fileName: string; // Source filename for reference
 }
 
 // Field mapping configuration
@@ -84,14 +85,20 @@ export interface FieldMapping {
   transform?: 'string' | 'number' | 'boolean' | 'date';
 }
 
+export type IngestionTarget = 'enterspeed' | 'speedtrain';
+
 export interface IngestionConfig {
+  target: IngestionTarget; // Which service to ingest to
   apiUrl: string;
   headers: Record<string, string>;
-  idField: string; // Field to use for X-Id header or __ROW_INDEX__
+  idField: string; // Field to use for document ID or __ROW_INDEX__
   fieldMappings: FieldMapping[];
   batchSize: number;
   delayBetweenBatches: number;
   forceUpdate: boolean; // Add timestamp to force update
+  includeSourceFile: boolean; // Add source filename to payload
+  // Speedtrain specific
+  indexAlias?: string; // Required for Speedtrain
 }
 
 // Payload preview

@@ -1,42 +1,90 @@
+/* Clean full-width layout - no max-width constraint */
 #root {
-  max-width: 1280px;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background: #ffffff;
+}
+
+/* Full-width content container */
+.content-wrapper {
+  max-width: 1920px;
   margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
+  width: 100%;
 }
 
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
+/* Clean table styles matching company products */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
 }
 
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
+.data-table th {
+  background: #f9fafb;
+  font-weight: 500;
+  font-size: 0.875rem;
+  color: #6b7280;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.data-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #f3f4f6;
+  font-size: 0.875rem;
+  color: #111827;
+}
+
+.data-table tbody tr:hover {
+  background: #f9fafb;
+}
+
+/* Drop animations */
+@keyframes gentle-drop {
+  0% {
+    transform: translateY(-2px);
   }
-  to {
-    transform: rotate(360deg);
+  50% {
+    transform: translateY(2px);
+  }
+  100% {
+    transform: translateY(-2px);
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
+.drop-icon-animate {
+  animation: gentle-drop 2s ease-in-out infinite;
+}
+
+@keyframes pulse-drop {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.05);
   }
 }
 
-.card {
-  padding: 2em;
+.drop-zone-active {
+  animation: pulse-drop 0.6s ease-in-out;
 }
 
-.read-the-docs {
-  color: #888;
+/* Sticky footer for action buttons */
+.sticky-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  border-top: 1px solid #e5e7eb;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.04);
+  z-index: 10;
+}
+
+/* Add padding to content to prevent overlap with sticky footer */
+.with-sticky-footer {
+  padding-bottom: 80px;
 }

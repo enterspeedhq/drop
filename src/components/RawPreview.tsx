@@ -49,10 +49,10 @@ export function RawPreview() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
+      <div className="flex items-center justify-center py-16">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading file preview...</p>
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 mx-auto mb-3"></div>
+          <p className="text-sm text-gray-600">Loading file preview...</p>
         </div>
       </div>
     );
@@ -60,13 +60,13 @@ export function RawPreview() {
 
   if (error) {
     return (
-      <div className="max-w-4xl mx-auto p-8">
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-          <p className="text-red-600">{error}</p>
+      <div className="px-6 py-6">
+        <div className="bg-red-50 border border-red-200 rounded p-4">
+          <p className="text-sm text-red-600">{error}</p>
         </div>
         <button
           onClick={() => setState('FILE_UPLOAD')}
-          className="mt-4 px-4 py-2 bg-gray-200 rounded hover:bg-gray-300"
+          className="mt-4 px-4 py-2 text-sm border border-gray-300 rounded hover:bg-gray-50"
         >
           Back to Upload
         </button>
@@ -82,45 +82,45 @@ export function RawPreview() {
       : FileParser.convertToSpreadsheetView(preview);
 
   return (
-    <div className="max-w-6xl mx-auto p-8">
-      <div className="mb-6">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h2 className="text-2xl font-bold">Raw File Preview</h2>
-            <p className="text-gray-600 text-sm mt-1">
-              {preview.fileName} • {(preview.fileSize / 1024).toFixed(2)} KB • {preview.totalRows} rows
-              {preview.preview && ' (showing first 1000)'}
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <button
-              onClick={() => handleViewModeChange('spreadsheet')}
-              className={`px-4 py-2 rounded ${
-                viewMode === 'spreadsheet'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-200 hover:bg-gray-300'
-              }`}
-            >
-              Spreadsheet View
-            </button>
-            <button
-              onClick={() => handleViewModeChange('code-editor')}
-              className={`px-4 py-2 rounded ${
-                viewMode === 'code-editor'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-200 hover:bg-gray-300'
-              }`}
-            >
-              Code Editor
-            </button>
-          </div>
+    <div className="px-6 py-6 with-sticky-footer">
+      {/* Header with actions */}
+      <div className="flex items-center justify-between mb-4">
+        <div>
+          <h2 className="text-lg font-semibold text-gray-900">Raw File Preview</h2>
+          <p className="text-sm text-gray-500 mt-1">
+            {preview.fileName} • {(preview.fileSize / 1024).toFixed(2)} KB • {preview.totalRows} rows
+            {preview.preview && ' (showing first 1000)'}
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <button
+            onClick={() => handleViewModeChange('spreadsheet')}
+            className={`px-3 py-1.5 text-sm rounded ${
+              viewMode === 'spreadsheet'
+                ? 'bg-blue-600 text-white'
+                : 'border border-gray-300 text-gray-700 hover:bg-gray-50'
+            }`}
+          >
+            Spreadsheet View
+          </button>
+          <button
+            onClick={() => handleViewModeChange('code-editor')}
+            className={`px-3 py-1.5 text-sm rounded ${
+              viewMode === 'code-editor'
+                ? 'bg-blue-600 text-white'
+                : 'border border-gray-300 text-gray-700 hover:bg-gray-50'
+            }`}
+          >
+            Code Editor
+          </button>
         </div>
       </div>
 
-      <div className="border rounded-lg overflow-hidden bg-white shadow-sm">
+      {/* Full-width preview area */}
+      <div className="border border-gray-200 rounded overflow-hidden bg-white">
         {viewMode === 'code-editor' ? (
           <Editor
-            height="500px"
+            height="calc(100vh - 300px)"
             language={preview.fileType === 'json' ? 'json' : 'plaintext'}
             value={displayContent as string}
             options={{
@@ -133,27 +133,24 @@ export function RawPreview() {
             theme="vs-light"
           />
         ) : (
-          <div className="overflow-auto max-h-[500px]">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 sticky top-0">
+          <div className="overflow-auto" style={{ maxHeight: 'calc(100vh - 300px)' }}>
+            <table className="data-table">
+              <thead>
                 <tr>
-                  <th className="px-4 py-2 text-left font-medium text-gray-600 border-r">#</th>
+                  <th className="sticky top-0 bg-gray-50">#</th>
                   {(displayContent as any[][])[0]?.map((_, colIdx) => (
-                    <th
-                      key={colIdx}
-                      className="px-4 py-2 text-left font-medium text-gray-600 border-r"
-                    >
+                    <th key={colIdx} className="sticky top-0 bg-gray-50">
                       Col {colIdx + 1}
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {(displayContent as any[][]).slice(0, 100).map((row, rowIdx) => (
-                  <tr key={rowIdx} className="border-t hover:bg-gray-50">
-                    <td className="px-4 py-2 text-gray-500 border-r">{rowIdx + 1}</td>
+                {(displayContent as any[][]).map((row, rowIdx) => (
+                  <tr key={rowIdx}>
+                    <td className="text-gray-500">{rowIdx + 1}</td>
                     {row.map((cell, cellIdx) => (
-                      <td key={cellIdx} className="px-4 py-2 border-r max-w-xs truncate">
+                      <td key={cellIdx} className="max-w-xs truncate">
                         {String(cell ?? '')}
                       </td>
                     ))}
@@ -161,28 +158,33 @@ export function RawPreview() {
                 ))}
               </tbody>
             </table>
-            {(displayContent as any[][]).length > 100 && (
-              <div className="p-4 text-center text-gray-500 text-sm">
-                Showing first 100 rows of {(displayContent as any[][]).length}
+            {preview.preview && (
+              <div className="px-4 py-3 text-center text-xs text-gray-500 border-t border-gray-100">
+                Showing first 1000 rows of {preview.totalRows}
               </div>
             )}
           </div>
         )}
       </div>
 
-      <div className="mt-6 flex justify-between">
-        <button
-          onClick={() => setState('FILE_UPLOAD')}
-          className="px-6 py-2 border border-gray-300 rounded hover:bg-gray-50"
-        >
-          Back
-        </button>
-        <button
-          onClick={handleProceed}
-          className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-        >
-          Configure Parsing →
-        </button>
+      {/* Sticky Actions Footer */}
+      <div className="sticky-footer">
+        <div className="content-wrapper">
+          <div className="px-6 py-4 flex justify-between">
+            <button
+              onClick={() => setState('FILE_UPLOAD')}
+              className="px-4 py-2 text-sm border border-gray-300 rounded hover:bg-gray-50"
+            >
+              Back
+            </button>
+            <button
+              onClick={handleProceed}
+              className="px-4 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
+            >
+              Configure Parsing →
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

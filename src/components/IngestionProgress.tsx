@@ -86,10 +86,10 @@ export function IngestionProgress() {
 
   if (!progress) {
     return (
-      <div className="max-w-4xl mx-auto p-8">
+      <div className="px-6 py-16">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Initializing ingestion...</p>
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 mx-auto mb-3"></div>
+          <p className="text-sm text-gray-600">Initializing ingestion...</p>
         </div>
       </div>
     );
@@ -101,12 +101,12 @@ export function IngestionProgress() {
   const displayRecords = showFailedOnly ? failedRecords : records;
 
   return (
-    <div className="max-w-6xl mx-auto p-8">
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold">
+    <div className="px-6 py-6 with-sticky-footer">
+      <div className="mb-4">
+        <h2 className="text-lg font-semibold text-gray-900">
           {status === 'completed' ? 'Ingestion Complete' : 'Ingestion in Progress'}
         </h2>
-        <p className="text-gray-600 text-sm mt-1">
+        <p className="text-sm text-gray-500 mt-1">
           {status === 'running' && 'Processing your data...'}
           {status === 'paused' && 'Ingestion paused'}
           {status === 'completed' && 'All records have been processed'}
@@ -115,7 +115,7 @@ export function IngestionProgress() {
       </div>
 
       {/* Progress Bar */}
-      <div className="bg-white border rounded-lg p-6 mb-6">
+      <div className="bg-white border border-gray-200 rounded p-4 mb-4">
         <div className="mb-4">
           <div className="flex justify-between text-sm mb-2">
             <span className="font-medium">Overall Progress</span>
@@ -187,7 +187,7 @@ export function IngestionProgress() {
 
       {/* Control Buttons */}
       {status !== 'completed' && status !== 'cancelled' && (
-        <div className="flex gap-3 mb-6">
+        <div className="flex gap-2 mb-4">
           {status === 'running' ? (
             <button
               onClick={handlePause}
@@ -214,7 +214,7 @@ export function IngestionProgress() {
 
       {/* Failed Records Section */}
       {progress.failed > 0 && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-6 mb-6">
+        <div className="bg-red-50 border border-red-200 rounded p-4 mb-4">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold text-red-900">
               Failed Records ({progress.failed})
@@ -266,7 +266,7 @@ export function IngestionProgress() {
       )}
 
       {/* Recent Activity Log */}
-      <div className="bg-white border rounded-lg p-6">
+      <div className="bg-white border border-gray-200 rounded p-4">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold">Record Status</h3>
           <button
@@ -320,19 +320,23 @@ export function IngestionProgress() {
         </div>
       </div>
 
-      {/* Completion Actions */}
+      {/* Sticky Actions Footer - Only on completion */}
       {status === 'completed' && (
-        <div className="mt-6 flex justify-between">
-          <button
-            onClick={() => setState('FILE_UPLOAD')}
-            className="px-6 py-2 border border-gray-300 rounded hover:bg-gray-50"
-          >
-            Start New Ingestion
-          </button>
-          <div className="text-sm text-gray-600">
-            {progress.failed === 0
-              ? '🎉 All records ingested successfully!'
-              : `⚠️ ${progress.completed} succeeded, ${progress.failed} failed`}
+        <div className="sticky-footer">
+          <div className="content-wrapper">
+            <div className="px-6 py-4 flex justify-between items-center">
+              <button
+                onClick={() => setState('FILE_UPLOAD')}
+                className="px-4 py-2 text-sm border border-gray-300 rounded hover:bg-gray-50"
+              >
+                Start New Ingestion
+              </button>
+              <div className="text-sm text-gray-600">
+                {progress.failed === 0
+                  ? 'All records ingested successfully!'
+                  : `${progress.completed} succeeded, ${progress.failed} failed`}
+              </div>
+            </div>
           </div>
         </div>
       )}

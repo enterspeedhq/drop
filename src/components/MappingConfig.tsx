@@ -5,6 +5,7 @@ import type { FieldMapping } from '../types';
 export function MappingConfig() {
   const { transformResult, ingestionConfig, setIngestionConfig, setState } = useWorkflowStore();
   const [availableFields, setAvailableFields] = useState<string[]>([]);
+  const [indexAliasError, setIndexAliasError] = useState<string>('');
 
   useEffect(() => {
     // Extract field names from successful records
@@ -79,6 +80,58 @@ export function MappingConfig() {
     setIngestionConfig({ headers: updated });
   };
 
+  const validateIndexAlias = (alias: string): boolean => {
+    if (!alias) {
+      setIndexAliasError('Index alias is required for Speedtrain');
+      return false;
+    }
+
+    // Must contain only letters, numbers, underscores, and dashes
+    if (!/^[a-zA-Z0-9_-]+$/.test(alias)) {
+      setIndexAliasError('Only letters, numbers, underscores (_), and dashes (-) allowed');
+      return false;
+    }
+
+    // Cannot start or end with underscore or dash
+    if (/^[_-]|[_-]$/.test(alias)) {
+      setIndexAliasError('Cannot start or end with underscore or dash');
+      return false;
+    }
+
+    setIndexAliasError('');
+    return true;
+  };
+
+  const handleIndexAliasChange = (value: string) => {
+    setIngestionConfig({ indexAlias: value });
+    if (value) {
+      validateIndexAlias(value);
+    } else {
+      setIndexAliasError('');
+    }
+  };
+
+  const handleTargetChange = (target: 'enterspeed' | 'speedtrain') => {
+    setIngestionConfig({
+      target,
+      apiUrl: target === 'enterspeed'
+        ? 'https://api.enterspeed.com/ingest/v2/{{id}}'
+        : 'https://api.speedtrain.ai/v1/indices/{{indexAlias}}/documents/{{id}}',
+      headers: target === 'enterspeed'
+        ? {
+            'Content-Type': 'application/json',
+            'X-Enterspeed-Type': 'Entity',
+            'X-Enterspeed-System': 'drop',
+            'x-api-key': '',
+          }
+        : {
+            'Content-Type': 'application/json',
+            'X-Enterspeed-System': 'drop',
+            'x-api-key': '',
+          },
+    });
+  };
+
   const handleProceed = () => {
     // Validation
     if (!ingestionConfig.apiUrl) {
@@ -89,150 +142,282 @@ export function MappingConfig() {
       alert('Please select an ID field');
       return;
     }
+    if (ingestionConfig.target === 'speedtrain') {
+      if (!ingestionConfig.indexAlias || !validateIndexAlias(ingestionConfig.indexAlias)) {
+        alert('Please provide a valid index alias for Speedtrain');
+        return;
+      }
+    }
     setState('PAYLOAD_PREVIEW');
   };
 
   if (!transformResult) {
     return (
-      <div className="max-w-4xl mx-auto p-8">
-        <p className="text-gray-600">No data available. Please go back and transform your data first.</p>
+      <div className="px-6 py-6">
+        <p className="text-sm text-gray-600">No data available. Please go back and transform your data first.</p>
       </div>
     );
   }
 
   return (
-    <div className="max-w-6xl mx-auto p-8">
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold">Configure Field Mapping</h2>
-        <p className="text-gray-600 text-sm mt-1">
+    <div className="px-6 py-6 with-sticky-footer">
+      <div className="mb-4">
+        <h2 className="text-lg font-semibold text-gray-900">Configure Field Mapping</h2>
+        <p className="text-sm text-gray-500 mt-1">
           Map your data fields to the API payload and configure ingestion settings
         </p>
       </div>
 
+      {/* Ingestion Target Selection */}
+      <div className="bg-white border border-gray-200 rounded p-4 mb-4">
+        <h3 className="text-sm font-semibold text-gray-900 mb-3">Ingestion Target</h3>
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            onClick={() => handleTargetChange('enterspeed')}
+            className={`p-4 border-2 rounded text-left transition-colors ${
+              ingestionConfig.target === 'enterspeed'
+                ? 'border-blue-600 bg-blue-50'
+                : 'border-gray-200 hover:border-gray-300'
+            }`}
+          >
+            <div className="font-medium text-sm mb-1">Enterspeed</div>
+            <div className="text-xs text-gray-500">Ingest to Enterspeed</div>
+          </button>
+          <button
+            onClick={() => handleTargetChange('speedtrain')}
+            className={`p-4 border-2 rounded text-left transition-colors ${
+              ingestionConfig.target === 'speedtrain'
+                ? 'border-blue-600 bg-blue-50'
+                : 'border-gray-200 hover:border-gray-300'
+            }`}
+          >
+            <div className="font-medium text-sm mb-1">Speedtrain</div>
+            <div className="text-xs text-gray-500">Ingest to Speedtrain</div>
+          </button>
+        </div>
+      </div>
+
       {/* API Configuration */}
-      <div className="bg-white border rounded-lg p-6 mb-6">
-        <h3 className="text-lg font-semibold mb-4">API Configuration</h3>
+      <div className="bg-white border border-gray-200 rounded p-4 mb-4">
+        <h3 className="text-sm font-semibold text-gray-900 mb-3">
+          {ingestionConfig.target === 'enterspeed' ? 'Enterspeed' : 'Speedtrain'} Configuration
+        </h3>
 
         <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium mb-2">
-              API URL <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              value={ingestionConfig.apiUrl}
-              onChange={(e) => setIngestionConfig({ apiUrl: e.target.value })}
-              placeholder="http://localhost:5168/v1/documents/{{id}}"
-              className="border rounded px-3 py-2 w-full font-mono text-sm"
-            />
-            <p className="text-xs text-gray-500 mt-1">
-              Use <code className="bg-gray-100 px-1 py-0.5 rounded">{'{{id}}'}</code> to interpolate the ID field value into the URL
-            </p>
-            <p className="text-xs text-gray-400 mt-0.5">
-              Example: <code className="bg-gray-100 px-1 py-0.5 rounded">http://api.example.com/items/{'{{id}}'}/update</code>
-            </p>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-2">
-              Unique ID Field (for URL interpolation) <span className="text-red-500">*</span>
-            </label>
-            <select
-              value={ingestionConfig.idField}
-              onChange={(e) => setIngestionConfig({ idField: e.target.value })}
-              className="border rounded px-3 py-2 w-full max-w-xs"
-            >
-              <option value="">-- Select Field --</option>
-              <option value="__ROW_INDEX__">Row Index (auto-incremented)</option>
-              {availableFields.map((field) => (
-                <option key={field} value={field}>
-                  {field}
-                </option>
-              ))}
-            </select>
-            <p className="text-xs text-gray-500 mt-1">
-              This field can be interpolated in the URL with <code className="bg-gray-100 px-1 py-0.5 rounded">{'{{id}}'}</code>
-            </p>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-2">Request Headers</label>
-            <div className="space-y-2">
-              {Object.entries(ingestionConfig.headers).map(([name, value]) => {
-                const isApiKey = name === 'x-api-key';
-                const isMissing = isApiKey && !value;
-
-                return (
-                  <div key={name} className={`flex gap-2 ${isMissing ? 'ring-2 ring-red-500 ring-offset-2 rounded p-2 bg-red-50' : ''}`}>
-                    <input
-                      type="text"
-                      value={name}
-                      disabled
-                      className="border rounded px-3 py-2 w-1/3 bg-gray-50"
-                    />
-                    <div className="flex-1 relative">
-                      <input
-                        type={isApiKey ? "password" : "text"}
-                        value={value}
-                        onChange={(e) => handleUpdateHeader(name, e.target.value)}
-                        placeholder={isApiKey ? "Enter your API key" : "Header value"}
-                        className={`border rounded px-3 py-2 w-full ${isMissing ? 'border-red-500' : ''}`}
-                      />
-                      {isMissing && (
-                        <p className="text-xs text-red-600 font-semibold mt-1 flex items-center gap-1">
-                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                          </svg>
-                          API Key is required!
-                        </p>
-                      )}
-                    </div>
-                    {!isApiKey && (
-                      <button
-                        onClick={() => handleRemoveHeader(name)}
-                        className="px-3 py-2 text-red-600 hover:bg-red-50 rounded"
-                      >
-                        Remove
-                      </button>
-                    )}
-                    {isApiKey && (
-                      <div className="px-3 py-2 w-20"></div>
-                    )}
-                  </div>
-                );
-              })}
-              <button
-                onClick={handleAddCustomHeader}
-                className="text-sm text-blue-600 hover:text-blue-700"
-              >
-                + Add Custom Header
-              </button>
-            </div>
-          </div>
-
-          <div className="border-t pt-4">
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={ingestionConfig.forceUpdate}
-                onChange={(e) => setIngestionConfig({ forceUpdate: e.target.checked })}
-                className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
-              />
+          {ingestionConfig.target === 'speedtrain' ? (
+            <>
+              {/* Speedtrain: 1) Index Alias */}
               <div>
-                <span className="text-sm font-medium text-gray-900">Force Update</span>
-                <p className="text-xs text-gray-500 mt-0.5">
-                  Adds a timestamp field <code className="bg-gray-100 px-1 py-0.5 rounded">ts</code> with current Unix timestamp (in milliseconds) to force entity updates
+                <label className="block text-sm font-medium mb-2">
+                  Index Alias <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={ingestionConfig.indexAlias || ''}
+                  onChange={(e) => handleIndexAliasChange(e.target.value)}
+                  placeholder="e.g., products"
+                  className={`border rounded px-3 py-2 w-full max-w-md font-mono text-sm ${
+                    indexAliasError ? 'border-red-500' : ''
+                  }`}
+                />
+                {indexAliasError && (
+                  <p className="text-xs text-red-600 mt-1">{indexAliasError}</p>
+                )}
+                <p className="text-xs text-gray-500 mt-1">
+                  Logical group of documents (e.g., "products", "articles"). Only letters, numbers, dashes, and underscores.
                 </p>
               </div>
-            </label>
-          </div>
+
+              {/* Speedtrain: 2) Unique ID Field */}
+              <div>
+                <label className="block text-sm font-medium mb-2">
+                  Unique ID Field <span className="text-red-500">*</span>
+                </label>
+                <select
+                  value={ingestionConfig.idField}
+                  onChange={(e) => setIngestionConfig({ idField: e.target.value })}
+                  className="border rounded px-3 py-2 w-full max-w-xs"
+                >
+                  <option value="">-- Select Field --</option>
+                  <option value="__ROW_INDEX__">Row Index (auto-incremented)</option>
+                  {availableFields.map((field) => (
+                    <option key={field} value={field}>
+                      {field}
+                    </option>
+                  ))}
+                </select>
+                <p className="text-xs text-gray-500 mt-1">
+                  Field to use as the document ID in the Speedtrain API
+                </p>
+              </div>
+
+              {/* Speedtrain: 3) API URL */}
+              <div>
+                <label className="block text-sm font-medium mb-2">
+                  API URL <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={ingestionConfig.apiUrl}
+                  onChange={(e) => setIngestionConfig({ apiUrl: e.target.value })}
+                  placeholder="https://api.speedtrain.ai/v1/indices/{{indexAlias}}/documents/{{id}}"
+                  className="border rounded px-3 py-2 w-full font-mono text-sm"
+                  disabled
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Use <code className="bg-gray-100 px-1 py-0.5 rounded">{'{{indexAlias}}'}</code> for index and{' '}
+                  <code className="bg-gray-100 px-1 py-0.5 rounded">{'{{id}}'}</code> for document ID
+                </p>
+              </div>
+
+              {/* Speedtrain: 4) API Key */}
+              <div>
+                <label className="block text-sm font-medium mb-2">
+                  API Key <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="password"
+                  value={ingestionConfig.headers['x-api-key'] || ''}
+                  onChange={(e) => handleUpdateHeader('x-api-key', e.target.value)}
+                  placeholder="Enter your API key"
+                  className={`border rounded px-3 py-2 w-full ${
+                    !ingestionConfig.headers['x-api-key'] ? 'border-red-300' : ''
+                  }`}
+                />
+                {!ingestionConfig.headers['x-api-key'] && (
+                  <p className="text-xs text-red-600 font-semibold mt-1 flex items-center gap-1">
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                    API Key is required!
+                  </p>
+                )}
+                <p className="text-xs text-gray-500 mt-1">
+                  Find your API key under{' '}
+                  <a
+                    href="https://app.speedtrain.ai/settings/management-clients"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-600 hover:text-blue-700 underline"
+                  >
+                    Settings / Management Clients
+                  </a>
+                </p>
+              </div>
+            </>
+          ) : (
+            <>
+              {/* Enterspeed: 1) Unique ID Field */}
+              <div>
+                <label className="block text-sm font-medium mb-2">
+                  Unique ID Field <span className="text-red-500">*</span>
+                </label>
+                <select
+                  value={ingestionConfig.idField}
+                  onChange={(e) => setIngestionConfig({ idField: e.target.value })}
+                  className="border rounded px-3 py-2 w-full max-w-xs"
+                >
+                  <option value="">-- Select Field --</option>
+                  <option value="__ROW_INDEX__">Row Index (auto-incremented)</option>
+                  {availableFields.map((field) => (
+                    <option key={field} value={field}>
+                      {field}
+                    </option>
+                  ))}
+                </select>
+                <p className="text-xs text-gray-500 mt-1">
+                  Field to use as the document ID in the Enterspeed API
+                </p>
+              </div>
+
+              {/* Enterspeed: 2) API URL */}
+              <div>
+                <label className="block text-sm font-medium mb-2">
+                  API URL <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={ingestionConfig.apiUrl}
+                  onChange={(e) => setIngestionConfig({ apiUrl: e.target.value })}
+                  placeholder="https://api.enterspeed.com/ingest/v2/{{id}}"
+                  className="border rounded px-3 py-2 w-full font-mono text-sm"
+                  disabled
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Use <code className="bg-gray-100 px-1 py-0.5 rounded">{'{{id}}'}</code> for document ID
+                </p>
+              </div>
+
+              {/* Enterspeed: 3) API Key */}
+              <div>
+                <label className="block text-sm font-medium mb-2">
+                  API Key <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="password"
+                  value={ingestionConfig.headers['x-api-key'] || ''}
+                  onChange={(e) => handleUpdateHeader('x-api-key', e.target.value)}
+                  placeholder="Enter your API key"
+                  className={`border rounded px-3 py-2 w-full ${
+                    !ingestionConfig.headers['x-api-key'] ? 'border-red-300' : ''
+                  }`}
+                />
+                {!ingestionConfig.headers['x-api-key'] && (
+                  <p className="text-xs text-red-600 font-semibold mt-1 flex items-center gap-1">
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                    API Key is required!
+                  </p>
+                )}
+              </div>
+
+              {/* Enterspeed: 4) Additional Headers */}
+              <div>
+                <label className="block text-sm font-medium mb-2">Additional Headers</label>
+                <div className="space-y-2">
+                  {Object.entries(ingestionConfig.headers)
+                    .filter(([name]) => name !== 'x-api-key' && name !== 'Content-Type' && name !== 'X-Enterspeed-System')
+                    .map(([name, value]) => (
+                      <div key={name} className="flex gap-2">
+                        <input
+                          type="text"
+                          value={name}
+                          disabled
+                          className="border rounded px-3 py-2 w-1/3 bg-gray-50 text-sm"
+                        />
+                        <input
+                          type="text"
+                          value={value}
+                          onChange={(e) => handleUpdateHeader(name, e.target.value)}
+                          placeholder="Header value"
+                          className="border rounded px-3 py-2 flex-1 text-sm"
+                        />
+                        <button
+                          onClick={() => handleRemoveHeader(name)}
+                          className="px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                  <button
+                    onClick={handleAddCustomHeader}
+                    className="text-sm text-blue-600 hover:text-blue-700"
+                  >
+                    + Add Custom Header
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
 
       {/* Field Mappings */}
-      <div className="bg-white border rounded-lg p-6 mb-6">
-        <h3 className="text-lg font-semibold mb-4">Field Mappings</h3>
-        <p className="text-sm text-gray-600 mb-4">
+      <div className="bg-white border border-gray-200 rounded p-4 mb-4">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Field Mappings</h3>
+        <p className="text-xs text-gray-500 mb-3">
           Map source fields from your data to target fields in the API payload
         </p>
 
@@ -309,11 +494,43 @@ export function MappingConfig() {
         >
           + Add Field Mapping
         </button>
+
+        <div className="border-t mt-4 pt-4 space-y-3">
+          <label className="flex items-center gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={ingestionConfig.forceUpdate}
+              onChange={(e) => setIngestionConfig({ forceUpdate: e.target.checked })}
+              className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+            />
+            <div>
+              <span className="text-sm font-medium text-gray-900">Force Update</span>
+              <p className="text-xs text-gray-500 mt-0.5">
+                Adds a timestamp field <code className="bg-gray-100 px-1 py-0.5 rounded">ts</code> with current Unix timestamp (in milliseconds) to force {ingestionConfig.target === 'enterspeed' ? 'entity' : 'document'} updates
+              </p>
+            </div>
+          </label>
+
+          <label className="flex items-center gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={ingestionConfig.includeSourceFile}
+              onChange={(e) => setIngestionConfig({ includeSourceFile: e.target.checked })}
+              className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+            />
+            <div>
+              <span className="text-sm font-medium text-gray-900">Include Source Filename</span>
+              <p className="text-xs text-gray-500 mt-0.5">
+                Adds a <code className="bg-gray-100 px-1 py-0.5 rounded">source</code> field with the uploaded filename to each record
+              </p>
+            </div>
+          </label>
+        </div>
       </div>
 
       {/* Batch Settings */}
-      <div className="bg-white border rounded-lg p-6 mb-6">
-        <h3 className="text-lg font-semibold mb-4">Batch Settings</h3>
+      <div className="bg-white border border-gray-200 rounded p-4 mb-4">
+        <h3 className="text-sm font-semibold text-gray-900 mb-3">Batch Settings</h3>
 
         <div className="space-y-4">
           <div>
@@ -359,20 +576,24 @@ export function MappingConfig() {
         </div>
       </div>
 
-      {/* Action Buttons */}
-      <div className="flex justify-between">
-        <button
-          onClick={() => setState('VALIDATION_REPORT')}
-          className="px-6 py-2 border border-gray-300 rounded hover:bg-gray-50"
-        >
-          Back to Validation
-        </button>
-        <button
-          onClick={handleProceed}
-          className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-        >
-          Preview Payloads →
-        </button>
+      {/* Sticky Actions Footer */}
+      <div className="sticky-footer">
+        <div className="content-wrapper">
+          <div className="px-6 py-4 flex justify-between">
+            <button
+              onClick={() => setState('VALIDATION_REPORT')}
+              className="px-4 py-2 text-sm border border-gray-300 rounded hover:bg-gray-50"
+            >
+              Back to Validation
+            </button>
+            <button
+              onClick={handleProceed}
+              className="px-4 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
+            >
+              Preview Payloads →
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );
