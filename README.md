@@ -6,6 +6,8 @@
 
 **Enterspeed Drop** is a client-side React application that provides a visual interface for ingesting data into Enterspeed. It guides you through a multi-stage workflow to upload, transform, validate, map, and ingest data from CSV, JSON, or Excel files into the Enterspeed platform.
 
+Url: https://drop.enterspeed.com 
+
 ## What is this tool for?
 
 This tool is designed to help developers and content teams:
