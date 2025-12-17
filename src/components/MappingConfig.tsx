@@ -130,6 +130,7 @@ export function MappingConfig() {
             'X-Enterspeed-System': 'drop',
             'x-api-key': '',
           },
+      batchSize: target === 'speedtrain' ? 3 : 5,
     });
   };
 
@@ -607,7 +608,7 @@ export function MappingConfig() {
               width="32"
             />
             <Text fontSize="xs" color="gray.500" mt={1}>
-              Number of requests to send simultaneously (1-20). Default: 5
+              Number of requests to send simultaneously (1-20). Default: 5 (Speedtrain defaults to 3)
             </Text>
           </Box>
 

@@ -199,7 +199,13 @@ export class IngestionEngine {
 
   private buildUrl(jsonData: Record<string, any>, rowIndex: number): string {
     const idValue = this.getIdValue(jsonData, rowIndex);
-    return this.config.apiUrl.replace(/\{\{id\}\}/g, idValue);
+    let url = this.config.apiUrl.replace(/\{\{id\}\}/g, idValue);
+
+    if (this.config.target === 'speedtrain' && this.config.indexAlias) {
+      url = url.replace(/\{\{indexAlias\}\}/g, this.config.indexAlias);
+    }
+
+    return url;
   }
 
   private updateProgress(): void {
